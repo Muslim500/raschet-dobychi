@@ -73,6 +73,11 @@ button{cursor:pointer}
       <button type="button" id="bDelProj">Удалить проект</button>
       <button type="button" data-act="undo">Отменить последнее действие</button>
     </div>
+    <b class="pt2">Приложение</b>
+    <div class="pacts">
+      <button type="button" class="pri" id="bInstall">Установить на телефон или компьютер</button>
+      <button type="button" id="bShare">Поделиться приложением</button>
+    </div>
     <small class="mute" id="sync"></small>
   </div></section>
 </header>
@@ -282,11 +287,27 @@ body.inputs #live{display:flex;position:fixed;left:50%;transform:translateX(-50%
 #live .lb{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:4px 14px;border-radius:12px;border:0;background:var(--g);color:#fff;font-weight:600}
 footer{text-align:center;color:var(--mute);font-size:14px;padding:12px 16px 40px}
 footer b{color:var(--ink)}
+footer .fapp{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0 8px}
+footer .fapp button{min-height:40px;padding:6px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font-size:14px;cursor:pointer}
+footer .fapp button:first-child{background:var(--g);border-color:var(--g);color:#fff}
+footer .copy{font-size:12px;margin-top:6px}
+.pt2{display:block;margin-top:14px}
+#dlg{border:0;border-radius:20px;padding:22px 22px 18px;max-width:440px;width:calc(100% - 32px);background:var(--card);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.25)}
+#dlg::backdrop{background:rgba(15,23,27,.55)}
+#dlg h2{margin:0 0 10px;font-size:20px}
+#dlg ol{padding-left:22px;margin:8px 0;line-height:1.5}
+#dlg li{margin:6px 0}
+#dlg p{line-height:1.5;margin:8px 0}
+#dlg .lnk{word-break:break-all;background:var(--soft);padding:8px 10px;border-radius:10px;font-size:14px}
+#dlg .row{margin-top:14px;gap:8px}
 #toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--hdr);color:#fff;padding:10px 14px;border-radius:14px;font-size:14px;display:none;gap:12px;align-items:center;z-index:50;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgba(0,0,0,.2)}
 #toast.on{display:flex}
 #toast button{background:transparent;border:1px solid currentColor;border-radius:10px;padding:4px 12px;color:inherit;min-height:34px}
 </style>
-<footer><b>Разработано Кикаев М.А.</b> · Прогноз добычи нефти, жидкости и попутного газа с экономической оценкой · Расчёт выполняется на вашем устройстве, интернет не нужен</footer>
+<footer><b>Разработано Кикаев М.А.</b> · Прогноз добычи нефти, жидкости и попутного газа с экономической оценкой · Расчёт выполняется на вашем устройстве, интернет не нужен
+<div class="fapp"><button type="button" id="bInstall2">Установить приложение</button><button type="button" id="bShare2">Поделиться</button></div>
+<div class="copy">© Кикаев М.А., 2026. Все права защищены. Изменять можно только исходные данные своего расчёта — программа и методика защищены от изменений.</div></footer>
+<dialog id="dlg" aria-labelledby="dlgT"><form method="dialog"><h2 id="dlgT"></h2><div id="dlgB"></div><div class="row end"><button type="button" class="btn" id="dlgCopy" hidden>Скопировать ссылку</button><button class="btn pri" value="ok">Понятно</button></div></form></dialog>
 <div id="live" aria-live="polite"></div>
 <div id="toast" role="status"><span id="toastT"></span><button id="toastU" type="button">Отменить</button></div>
 
@@ -1697,8 +1718,40 @@ document.addEventListener('click', e => {
       const rest = Object.values(store.projects).sort((a, b) => b.updatedAt - a.updatedAt); P = rest[0] ? normalize(rest[0]) : exampleProject(); undoStack = []; ui.scope = 'all'; persist(); renderAll(); toast('Проект удалён'); return; }
     case 'bJson': saveFile(P.name + '.json', JSON.stringify(P, null, 1)); return;
     case 'bXlsx': exportXlsx(); return;
+    case 'bInstall': case 'bInstall2': menu(false); installApp(); return;
+    case 'bShare': case 'bShare2': menu(false); shareApp(); return;
   }
 });
+// ---------- Установка и «Поделиться» ----------
+const APP_URL = 'https://muslim500.github.io/raschet-dobychi/';
+const onSite = () => location.protocol === 'https:' && location.hostname.endsWith('github.io');
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const UA = navigator.userAgent, isIOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), isAndroid = /Android/.test(UA);
+const inApp = /Telegram|WhatsApp|Instagram|FBAN|FBAV|VKClient|YaBrowser\/.*Mobile.*YaApp|; wv\)/.test(UA);
+let installEv = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; });
+window.addEventListener('appinstalled', () => { installEv = null; toast('Приложение установлено'); });
+function dlg(title, html, copy) {
+  const d = $('#dlg'); $('#dlgT').textContent = title; $('#dlgB').innerHTML = html; $('#dlgCopy').hidden = !copy;
+  if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+}
+async function copyLink() { try { await navigator.clipboard.writeText(APP_URL); toast('Ссылка скопирована'); } catch (e) { prompt('Скопируйте ссылку:', APP_URL); } }
+const linkBox = `<p class="lnk">${APP_URL}</p>`;
+async function installApp() {
+  if (standalone()) { dlg('Приложение уже установлено', '<p>Вы открыли установленное приложение. Оно работает без интернета, расчёты сохраняются на этом устройстве.</p>'); return; }
+  if (!onSite()) { dlg('Как установить', `<p>Установка работает с сайта приложения. Откройте эту ссылку на телефоне или компьютере и нажмите «Установить приложение» внизу страницы:</p>${linkBox}<p>Ссылку удобно отправить себе в мессенджер.</p>`, true); return; }
+  if (installEv) { installEv.prompt(); const r = await installEv.userChoice.catch(() => null); installEv = null; if (r && r.outcome === 'accepted') toast('Устанавливается…'); return; }
+  if (isIOS) { dlg('Установка на iPhone и iPad', `${inApp ? '<p><b>Сначала откройте ссылку в Safari</b>: в мессенджере нажмите «…» → «Открыть в Safari».</p>' : ''}<ol><li>В Safari нажмите кнопку <b>«Поделиться»</b> — квадрат со стрелкой вверх внизу экрана.</li><li>Прокрутите и выберите <b>«На экран „Домой“»</b>.</li><li>Нажмите <b>«Добавить»</b>. Значок «Расчёт добычи» появится на экране телефона.</li></ol><p>После первого открытия приложение работает без интернета.</p>`); return; }
+  if (isAndroid) { dlg('Установка на Android', `${inApp ? '<p><b>Сначала откройте ссылку в Chrome</b>: в мессенджере нажмите ⋮ → «Открыть в браузере».</p>' : ''}<ol><li>В Chrome нажмите меню <b>⋮</b> справа вверху.</li><li>Выберите <b>«Установить приложение»</b> или <b>«Добавить на главный экран»</b>.</li><li>Подтвердите — значок «Расчёт добычи» появится на экране.</li></ol><p>После первого открытия приложение работает без интернета.</p>`); return; }
+  dlg('Установка на компьютер', '<ol><li><b>Chrome или Edge</b> (Windows, Mac): нажмите значок установки справа в адресной строке или меню ⋮ → «Установить приложение» / «Приложения» → «Установить».</li><li><b>Safari на Mac</b>: меню «Файл» → «Добавить в Dock».</li></ol><p>Приложение откроется в своём окне и будет работать без интернета.</p>');
+}
+async function shareApp() {
+  const text = 'Расчёт добычи нефти и газа — прогноз добычи, запасов и экономики по регионам и пластам. Разработано Кикаев М.А. Откройте ссылку и нажмите «Установить приложение» внизу страницы.';
+  if (navigator.share) { try { await navigator.share({ title: 'Расчёт добычи нефти и газа', text, url: APP_URL }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  dlg('Поделиться приложением', `<p>Отправьте эту ссылку коллегам — в мессенджер или по почте:</p>${linkBox}<p>Каждый, кто откроет ссылку, сможет установить приложение и делать свои расчёты. Их проекты хранятся только на их устройствах и вам не видны. Изменить саму программу, формулы и справочники они не могут — это можете только вы.</p>`, true);
+}
+$('#dlgCopy').addEventListener('click', copyLink);
+if (standalone()) $$('#bInstall, #bInstall2').forEach(b => b.style.display = 'none');
 function confirmBtn(b) { if (b.dataset.sure === '1') return true; b.dataset.sure = '1'; const t = b.textContent; b.textContent = 'Точно удалить?'; b.classList.add('warn'); setTimeout(() => { b.dataset.sure = ''; b.textContent = t; b.classList.remove('warn'); }, 3500); return false; }
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.target.matches('input, select')) { e.preventDefault(); undo(); } });
 $('#fJson').addEventListener('change', async e => {
