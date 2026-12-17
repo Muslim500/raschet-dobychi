@@ -343,6 +343,37 @@ small.gbl{display:block;color:var(--mute);font-size:12px;margin-top:3px;line-hei
 #toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--hdr);color:#fff;padding:10px 14px;border-radius:14px;font-size:14px;display:none;gap:12px;align-items:center;z-index:50;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgba(0,0,0,.2)}
 #toast.on{display:flex}
 #toast button{background:transparent;border:1px solid currentColor;border-radius:10px;padding:4px 12px;color:inherit;min-height:34px}
+
+/* ===== Отклик на нажатие и мобильная раскладка ===== */
+button,.btn,.pb,.gbf,.gbd,label.btn,select,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button,.btn,.pb,.gbf,label.btn{transition:transform .09s ease,background-color .15s,box-shadow .15s,filter .15s,color .15s}
+button:not(:disabled):active,.btn:active,.pb:active,.gbf:active,label.btn:active{transform:scale(.96);filter:brightness(.92)}
+.pb.gr:active,.btn.pri:active,#live .lb:active{filter:brightness(.85)}
+button:focus-visible,.btn:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+button:disabled{opacity:.45}
+.seg button.on{background:var(--g);color:#fff;font-weight:700;box-shadow:0 2px 8px rgba(58,130,112,.35)}
+.ced .seg button.on{background:var(--g);color:#fff}
+.seg button:not(.on):active{background:var(--card)}
+.kc,.gst{min-width:0}
+.kv{min-width:0}.kv b{overflow-wrap:anywhere}
+@media(max-width:560px){
+  .pa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px 48px;gap:8px}
+  .pb{white-space:normal;line-height:1.15;text-align:center;padding:6px 8px;font-size:15px;min-height:52px}
+  .pb.sq{width:48px;min-height:52px}
+  .seg{display:flex;flex-wrap:wrap;width:100%;overflow:visible}
+  .seg button{flex:1 1 auto;min-width:0;white-space:normal;line-height:1.2;padding:9px 10px;font-size:15px;text-align:center;min-height:44px}
+  .kv b{font-size:clamp(20px,6.4vw,28px)}
+  input,select,textarea{font-size:16px}
+  button.link{min-height:40px;padding:6px 4px}
+  .outbar .btn{flex:1 1 140px;justify-content:center;min-height:50px}
+  .outbar .mute{flex-basis:100%;text-align:center}
+  #live .lb{min-height:42px}
+}
+@media(max-width:380px){.pb{font-size:14px;padding:6px 6px}.seg button{font-size:14px;padding:8px 8px}}
+@media(max-width:560px){.row>.btn{flex:1 1 auto;justify-content:center;text-align:center}}
+@media(max-width:560px){.gstats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gst b{font-size:18px}.gst span{overflow-wrap:anywhere}}
+@media(max-width:420px){.kh{display:grid;grid-template-columns:1fr;gap:6px;align-items:start}.kh .ki{width:30px;height:30px}.kh span,.kh{overflow-wrap:anywhere;hyphens:auto}.outbar .btn{flex:1 1 100%}}
+
 </style>
 <footer><b>Разработано Кикаев М.А.</b> · Прогноз добычи нефти, жидкости и попутного газа с экономической оценкой · Расчёт выполняется на вашем устройстве, интернет не нужен
 <div class="fapp"><button type="button" id="bInstall2">Установить приложение</button><button type="button" id="bShare2">Поделиться</button></div>
@@ -749,10 +780,6 @@ const Engine = (() => {
     ['ngz', 'НГЗ (геологические запасы)', 'тыс.т', 0],
     ['niz', 'НИЗ (извлекаемые запасы)', 'тыс.т', 0],
     ['tiz', 'ТИЗ (текущие извлекаемые) на конец года', 'тыс.т', 0, 'main'],
-    ['projOil', 'Проектный документ (КП6): нефть', 'тыс.т', 1],
-    ['projLiq', 'Проектный документ (КП6): жидкость', 'тыс.т', 1],
-    ['projWc', 'Проектный документ (КП6): обводненность', '%', 1],
-    ['projWells', 'Проектный документ (КП6): ввод скважин', 'шт', 0],
   ];
   const EROWS = [
     ['price', 'Цена реализации нефти (нетбэк)', 'руб/т', 0],
@@ -1003,7 +1030,7 @@ const mln = v => v == null ? '—' : fmtS(v / 1000, v >= 100000 ? 0 : 1);
 function gbLine(fm) { const g = fm && fm.gb; if (!g) return ''; return `${g.nd != null ? `Средние по ${g.nd} залеж. на ${g.nf} местор.` : 'Средние по пласту в регионе'}: глубина ${fmt0(g.depth)} м · Кп ${fmt2(g.poro)} · Кн ${fmt2(g.so)} · Кпр ${fmt2(g.perm, 3)} мкм² · КИН ${fmt2(g.kin, 3)} · обводн. ${fmt0(g.wc)}% · ГФ ${fmt0(g.gor)} м³/т${g.izv != null ? ` · ТИЗ ${mln(g.izv)} млн т` : ''}`; }
 
 // ---------- Модель ----------
-const SKEYS = ['nGS', 'qNewGS', 'nInjDrill', 'injWorkout', 'reserveFund', 'projOil', 'projLiq', 'projWells', 'nExpl', 'nExplor', 'nTransfer', 'nAux', 'qNew', 'daysNew', 'wcNew', 'depth', 'retire', 'toInj', 'injRetire', 'kLiq', 'dWc', 'gor', 'gasUtil', 'injRate'];
+const SKEYS = ['nGS', 'qNewGS', 'nInjDrill', 'injWorkout', 'reserveFund', 'nExpl', 'nExplor', 'nTransfer', 'nAux', 'qNew', 'daysNew', 'wcNew', 'depth', 'retire', 'toInj', 'injRetire', 'kLiq', 'dWc', 'gor', 'gasUtil', 'injRate'];
 const CARRY = ['qNewGS', 'gor', 'kLiq', 'dWc', 'gasUtil', 'injRate', 'depth', 'qNew', 'daysNew', 'wcNew'];
 const years = () => Array.from({ length: P.nYears }, (_, i) => P.year0 + i);
 
@@ -1097,6 +1124,7 @@ function normalize(p) {
         L.coef.wcLimit = 99.9;
       }
       L.reserves = Object.assign(base.reserves, L.reserves);
+      ['projOil', 'projLiq', 'projWells'].forEach(k => { if (L.series[k]) L.series[k] = L.series[k].map(() => 0); });
       if (LEGACY_REG[L.region]) L.region = LEGACY_REG[L.region]; if (LEGACY_FM[L.fm] && !FM_IDX.has(L.fm)) L.fm = LEGACY_FM[L.fm];
       if (L.costMult === undefined) L.costMult = regionById(L.region).cost; if (L.ndpiCoef === undefined) L.ndpiCoef = 1;
       L.series = Object.assign(base.series, L.series || {});
@@ -1257,9 +1285,9 @@ function viewObj() {
   <div class="card"><div class="grid g3">${txt('P.name', 'Название участка / проекта', P.name)}${inp('P.year0', 'Первый год прогноза', P.year0, { struct: 1 })}${inp('P.nYears', 'Сколько лет считать', P.nYears)}</div></div>
   ${P.fields.map(f => { const reg = regionById(f.region); return `<div class="card">
     <div class="grid g2">${txt('F:' + f.id + '.name', 'Название месторождения', f.name)}<label class="fl"><span>Регион</span><select data-act="fregion" data-id="${f.id}">${regOpts(f.region)}</select></label></div>
-    <div class="reg"><b>${esc(reg.ngp || reg.name)}</b><span>${esc(reg.note)}</span>${reg.wcAvg ? `<span class="tags"><em>ср. обводнённость ~${reg.wcAvg}%</em>${reg.gb ? `<em>ср. глубина ${fmt0(reg.gb.depth)} м</em><em>ГФ ~${fmt0(reg.gb.gor)} м³/т</em><em>КИН ~${fmt2(reg.gb.kin, 3)}</em>` : ''}<em>падение базовой добычи ~${reg.decl}%/год</em><em>утилизация ПНГ ${reg.util}%</em><em>затраты на бурение ×${reg.cost}</em></span>` : ''}</div>
+    <div class="reg"><b>${esc(reg.ngp || reg.name)}</b></div>
     <h3>Пласты</h3>
-    <div class="lrows">${f.layers.map(L => { const fm = fmById(L.fm); return `<div class="lrow"><div><b>${esc(L.name)}</b><small>${esc(fm ? fm.name : 'ручной ввод')} · ГФ ${fmtS(L.series.gor[firstProd(L)])} м³/т · дебит новой ${fmtS(L.series.qNew[firstProd(L)])} т/сут${L.gbSrc ? ` · загружено: ${esc(L.gbSrc)}` : ''}</small>${fm && fm.gb && !L.gbSrc ? `<small class="gbl">${gbLine(fm)}</small>` : ''}</div><button type="button" class="btn sm" data-act="goWells" data-id="${L.id}">Скважины</button><button type="button" class="btn sm del" data-act="delLayer" data-id="${L.id}" aria-label="Удалить пласт ${esc(L.name)}">Удалить</button></div>`; }).join('') || '<p class="mute">Пластов пока нет — добавьте ниже.</p>'}</div>
+    <div class="lrows">${f.layers.map(L => { const fm = fmById(L.fm); return `<div class="lrow"><div><b>${esc(L.name)}</b><small>${esc(fm ? fm.name : 'ручной ввод')} · ГФ ${fmtS(L.series.gor[firstProd(L)])} м³/т · дебит новой ${fmtS(L.series.qNew[firstProd(L)])} т/сут${L.gbSrc ? ` · загружено: ${esc(L.gbSrc)}` : ''}</small></div><button type="button" class="btn sm" data-act="goWells" data-id="${L.id}">Скважины</button><button type="button" class="btn sm del" data-act="delLayer" data-id="${L.id}" aria-label="Удалить пласт ${esc(L.name)}">Удалить</button></div>`; }).join('') || '<p class="mute">Пластов пока нет — добавьте ниже.</p>'}</div>
     <label class="fl add"><span>Добавить пласт этого региона</span><select data-act="addLayer" data-id="${f.id}"><option value="">— выберите пласт —</option>${fmOpts(reg)}${reg.id !== 'custom' ? '<option value="custom_0">Другой пласт (ручной ввод)</option>' : ''}</select></label>
     <div class="row end"><button type="button" class="btn pri" data-act="gbPick" data-id="${f.id}">${GBF_ON ? 'Загрузить месторождение' : 'Загрузить из Excel'}</button><button type="button" class="btn del" data-act="delField" data-id="${f.id}">Удалить месторождение</button></div>
   </div>`; }).join('')}
@@ -1315,7 +1343,7 @@ function viewWells() {
   <details class="eng" ${ui.eng ? 'open' : ''} data-act="engToggle"><summary>Все параметры по годам (для инженера)</summary>${fullTable(L)}</details></div>
   <div class="row"><button type="button" class="btn" data-step="res">← Запасы</button><button type="button" class="btn pri" data-step="econ">Дальше: экономика →</button></div>`;
 }
-const FULL = [['Ввод скважин'], ['nExpl', 'Ввод ННС из эксплуатационного бурения', 'шт'], ['nGS', 'Ввод ГС из эксплуатационного бурения', 'шт'], ['nExplor', 'Ввод из разведочного бурения', 'шт'], ['nTransfer', 'Перевод с других объектов', 'шт'], ['Новые скважины'], ['qNew', 'Дебит нефти новой ННС', 'т/сут'], ['qNewGS', 'Дебит нефти новой ГС', 'т/сут'], ['daysNew', 'Дней работы в год ввода', 'дни'], ['wcNew', 'Обводнённость новых скважин', '%'], ['depth', 'Глубина скважины', 'м'], ['nInjDrill', 'Бурение нагнетательных скважин', 'шт'], ['nAux', 'Бурение вспомогат./спец. скважин', 'шт'], ['Фонд'], ['retire', 'Выбытие (ликвидация, консервация)', 'шт'], ['toInj', 'Перевод в ППД', 'шт'], ['injRetire', 'Выбытие нагнетательных', 'шт'], ['injWorkout', 'В т.ч. нагнетательных в отработке', 'шт'], ['reserveFund', 'Фонд введённых резервных скважин', 'шт'], ['Падение и обводнение переходящих скважин'], ['kLiq', 'Коэф. изменения дебита жидкости', '% к пред. году'], ['dWc', 'Прирост обводнённости', 'п.п. в год'], ['Газ и закачка'], ['gor', 'Газовый фактор', 'м³/т'], ['gasUtil', 'Утилизация ПНГ', '%'], ['injRate', 'Приёмистость', 'м³/сут'], ['Сравнение с проектным документом (КП6)'], ['projOil', 'Нефть по проекту', 'тыс. т'], ['projLiq', 'Жидкость по проекту', 'тыс. т'], ['projWells', 'Ввод скважин по проекту', 'шт']];
+const FULL = [['Ввод скважин'], ['nExpl', 'Ввод ННС из эксплуатационного бурения', 'шт'], ['nGS', 'Ввод ГС из эксплуатационного бурения', 'шт'], ['nExplor', 'Ввод из разведочного бурения', 'шт'], ['nTransfer', 'Перевод с других объектов', 'шт'], ['Новые скважины'], ['qNew', 'Дебит нефти новой ННС', 'т/сут'], ['qNewGS', 'Дебит нефти новой ГС', 'т/сут'], ['daysNew', 'Дней работы в год ввода', 'дни'], ['wcNew', 'Обводнённость новых скважин', '%'], ['depth', 'Глубина скважины', 'м'], ['nInjDrill', 'Бурение нагнетательных скважин', 'шт'], ['nAux', 'Бурение вспомогат./спец. скважин', 'шт'], ['Фонд'], ['retire', 'Выбытие (ликвидация, консервация)', 'шт'], ['toInj', 'Перевод в ППД', 'шт'], ['injRetire', 'Выбытие нагнетательных', 'шт'], ['injWorkout', 'В т.ч. нагнетательных в отработке', 'шт'], ['reserveFund', 'Фонд введённых резервных скважин', 'шт'], ['Падение и обводнение переходящих скважин'], ['kLiq', 'Коэф. изменения дебита жидкости', '% к пред. году'], ['dWc', 'Прирост обводнённости', 'п.п. в год'], ['Газ и закачка'], ['gor', 'Газовый фактор', 'м³/т'], ['gasUtil', 'Утилизация ПНГ', '%'], ['injRate', 'Приёмистость', 'м³/сут']];
 function profileCard() {
   const pr = P.profile, n = P.nYears;
   return `<div class="card"><div class="ch"><div><b>Падение дебита и рост обводнённости</b><small>По годам работы переходящих скважин: 1-й год — следующий после ввода</small></div></div>
@@ -1403,8 +1431,8 @@ function viewResult() {
     <p class="note">ЧДД — сумма дисконтированных денежных потоков. ВНД — ставка, при которой ЧДД = 0. Индекс доходности = ${fmtS(ec.pi, 2)}.</p></details>
   <details class="card"><summary>Что сильнее всего влияет на ЧДД</summary>${sensHtml(s, ec.npv)}</details>`;
 }
-const DYN = [['oil', 'Нефть', 'тыс. т', 1, 'L', 'var(--g)'], ['liq', 'Жидкость', 'тыс. т', 1, 'L', 'var(--c-liq)'], ['gas', 'ПНГ', 'млн м³', 2, 'L', 'var(--c3)'], ['wc', 'Обводнённость', '%', 1, 'R', 'var(--c2)'], ['newW', 'Ввод скважин', 'скв.', 0, 'W', 'var(--c-wells)'], ['active', 'Фонд скважин', 'скв.', 0, 'W', 'var(--c4)'], ['projOil', 'Нефть по проекту (КП6)', 'тыс. т', 1, 'P', 'var(--c3)']];
-const hasProj = () => allLayers().some(x => (x.L.series.projOil || []).some(Boolean));
+const DYN = [['oil', 'Нефть', 'тыс. т', 1, 'L', 'var(--g)'], ['liq', 'Жидкость', 'тыс. т', 1, 'L', 'var(--c-liq)'], ['gas', 'ПНГ', 'млн м³', 2, 'L', 'var(--c3)'], ['wc', 'Обводнённость', '%', 1, 'R', 'var(--c2)'], ['newW', 'Ввод скважин', 'скв.', 0, 'W', 'var(--c-wells)'], ['active', 'Фонд скважин', 'скв.', 0, 'W', 'var(--c4)']];
+const hasProj = () => false;
 const CH = ['var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)', 'var(--c7)'];
 function dynCard(s, key = 'dyn', title = 'Динамика добычи', sub = '') {
   const on = ui.dynOn;
@@ -1495,18 +1523,14 @@ function viewRef() {
   const rid = ui.refRegion && REGIONS.find(r => r.id === ui.refRegion) ? ui.refRegion : REGIONS[0].id, reg = regionById(rid), g = reg.gb || {};
   const st = (l, v, u) => `<div class="gst"><span>${l}</span><b>${v}</b>${u ? `<small>${u}</small>` : ''}</div>`;
   const q = (ui.refQ || '').toLowerCase(), list = reg.formations.filter(f => !q || f.name.toLowerCase().includes(q));
-  return `<section class="ph"><h1>Справочник регионов и пластов</h1><p class="meta"><span>${ico('book', 17)}${esc(GB_SRC)}</span></p></section>
+  return `<section class="ph"><h1>Справочник регионов и пластов</h1></section>
   <div class="card"><label class="fl"><span>Регион</span><select data-act="refRegion">${regOpts(rid, true)}</select></label>
-    <div class="reg"><b>${esc(reg.ngp)}</b><span>${esc(reg.note)}</span></div>
-    ${reg.gb ? `<div class="gstats">${FULLGB ? `${st('Месторождений', fmt0(g.nf))}${st('Залежей', fmt0(g.nd))}${st('Добыча 2024', mln(g.prod), 'млн т')}${st('ТИЗ A+B1+B2', mln(g.izv), 'млн т')}${st('Запасы C1+C2', mln(g.izvC), 'млн т, извл.')}` : ''}${st('Обводнённость', fmt0(g.wc), '%')}${FULLGB ? st('Выработанность', fmt0(g.vyr), '%') : ''}${st('Глубина', fmt0(g.depth), 'м, медиана')}${st('Пористость', fmt2(g.poro))}${st('Нефтенасыщенность', fmt2(g.so))}${st('Проницаемость', fmt2(g.perm, 3), 'мкм²')}${st('КИН', fmt2(g.kin, 3))}${st('Газосодержание', fmt0(g.gor), 'м³/т')}${st('Плотность нефти', fmt2(g.rho, 3), 'г/см³')}${st('Вязкость в пласте', fmt2(g.visc), 'мПа·с')}${st('Температура пласта', fmt0(g.T), '°C')}</div>` : ''}
-    <span class="tags"><em>падение базовой добычи ~${reg.decl}%/год</em><em>утилизация ПНГ ${reg.util}%</em><em>плотность воды ${reg.rhoW} г/см³</em><em>затраты на бурение ×${reg.cost}</em><em>сейсмика 3Д ~${fmtS(reg.seis, 1)} млн руб/км²</em></span></div>
-  <div class="card"><div class="ch"><div><b>Пласты региона</b><small>${reg.formations.length} объектов · средние значения (медианы)${FULLGB ? ' по залежам' : ''}; обводнённость — средняя по добыче жидкости</small></div></div>
+    ${reg.gb ? `<div class="gstats">${FULLGB ? `${st('Месторождений', fmt0(g.nf))}${st('Залежей', fmt0(g.nd))}${st('Добыча 2024', mln(g.prod), 'млн т')}${st('ТИЗ A+B1+B2', mln(g.izv), 'млн т')}${st('Запасы C1+C2', mln(g.izvC), 'млн т, извл.')}` : ''}${st('Обводнённость', fmt0(g.wc), '%')}${FULLGB ? st('Выработанность', fmt0(g.vyr), '%') : ''}${st('Глубина', fmt0(g.depth), 'м')}${st('Пористость', fmt2(g.poro))}${st('Нефтенасыщенность', fmt2(g.so))}${st('Проницаемость', fmt2(g.perm, 3), 'мкм²')}${st('КИН', fmt2(g.kin, 3))}${st('Газосодержание', fmt0(g.gor), 'м³/т')}${st('Плотность нефти', fmt2(g.rho, 3), 'г/см³')}${st('Вязкость в пласте', fmt2(g.visc), 'мПа·с')}${st('Температура пласта', fmt0(g.T), '°C')}</div>` : ''}</div>
+  <div class="card"><div class="ch"><div><b>Пласты региона</b><small>Средние параметры · ${reg.formations.length}</small></div></div>
     <label class="fl"><span>Поиск пласта</span><input data-act="refQ" value="${esc(ui.refQ || '')}" placeholder="например: ЮВ1, турней, ачим" inputmode="search" autocomplete="off"></label>
     <div class="tw"><table class="t yt ref"><thead><tr><th>Пласт</th>${FULLGB ? '<th>Залежей<small>/ местор.</small></th>' : ''}<th>Глубина<small>м</small></th><th>Пористость</th><th>Нефтенас.</th><th>Проницаем.<small>мкм²</small></th><th>Толщина эфф.<small>м</small></th><th>Пересч. коэф.<small>1/Bo</small></th><th>Плотность<small>г/см³</small></th><th>Вязкость<small>мПа·с</small></th><th>ГФ<small>м³/т</small></th><th>КИН</th><th>Обводн.<small>%</small></th>${FULLGB ? '<th>ТИЗ A+B1+B2<small>млн т</small></th><th>Добыча 2024<small>тыс. т</small></th>' : ''}<th>Коллектор</th></tr></thead><tbody id="refBody">
   ${refRows(list)}
-  </tbody></table></div>
-  <p class="note">Пласты с малым числом залежей объединены в «Прочие пласты региона». При добавлении пласта в «Исходных данных» подставляются эти значения: глубина, пористость, нефтенасыщенность, эффективная толщина, пересчётный коэффициент (Bo = 1/θ), плотность нефти, газосодержание и КИН. Площадь нефтеносности укажите свою — запасы посчитаются объёмным методом. Темпы падения и обводнения новых скважин — типовые для региона; их можно исправить.</p></div>
-  <div class="card"><h3>Источники</h3><ul class="src">${SOURCES.map(x => `<li>${x[1] ? `<a href="${x[1]}" target="_blank" rel="noopener">${esc(x[0])}</a>` : esc(x[0])}</li>`).join('')}</ul></div>`;
+  </tbody></table></div></div>`;
 }
 function refRows(list) {
   return list.map(f => { const x = f.gb || {}; return `<tr><td>${esc(f.name)}</td>${FULLGB ? `<td>${fmt0(x.nd)}<small> / ${fmt0(x.nf)}</small></td>` : ''}<td>${fmt0(x.depth ?? f.depth)}</td><td>${fmt2(x.poro ?? f.poro)}</td><td>${fmt2(x.so ?? f.so)}</td><td>${fmt2(x.perm, 3)}</td><td>${fmt2(x.h, 1)}</td><td>${fmt2(x.theta ?? f.theta, 3)}</td><td>${fmt2(x.rho ?? f.rho, 3)}</td><td>${fmt2(x.visc)}</td><td><b>${fmt0(x.gor ?? f.gor)}</b></td><td>${fmt2(x.kin ?? f.kin, 3)}</td><td>${fmt0(x.wc)}</td>${FULLGB ? `<td>${mln(x.izv)}</td><td>${fmt0(x.prod)}</td>` : ''}<td>${x.coll === 'к' ? 'карбонатный' : x.coll === 'т' ? 'терригенный' : '—'}</td></tr>`; }).join('') || '<tr><td colspan="16" class="mute">Ничего не найдено</td></tr>';
@@ -1802,13 +1826,13 @@ function viewMethod() {
   ${it('4. Запасы и газ', '<p>НГЗ = площадь × толщина × пористость × нефтенасыщенность × пересчётный коэф. × плотность. НИЗ = НГЗ × КИН. Если ТИЗ меньше НИЗ, разница считается уже добытой. Добыча не может превысить НИЗ. ПНГ = нефть × газовый фактор / 1000, млн м³.</p>')}
   ${it('5. Экономика', '<p>Выручка = нефть × (Urals × баррелей в тонне × курс − скидка до рынка) + использованный газ × цена. НДПИ ≈ К × Urals (руб/барр) × льготы, К ≈ 4,8 по данным ФНС за 2025–2026 гг. Затраты: на тонну жидкости и нефти, на скважину в год, закачку, общепромысловые, транспорт. Капвложения: бурение ННС, ГС и нагнетательных (тыс. руб/м × метры), разведочное бурение, обустройство скважин, кустовые площадки (число кустов × цена куста), сейсморазведка 3Д (площадь км² × цена 1 км² по региону), перевод в ППД, прочие. Амортизация линейная, налог на имущество 2,2%, на прибыль 25% с переносом убытков.</p><p>ЧДП = чистая прибыль + амортизация − капвложения. ЧДД — дисконтированный ЧДП по ставке 15%. ВНД — ставка, при которой ЧДД = 0. После года, когда добыча становится убыточной, она в экономике не учитывается.</p>')}
   ${it('6. Итог по месторождению и участку', '<p>Как на листе «Всего»: объёмы (нефть, жидкость, газ, фонд, закачка, бурение) суммируются; средний дебит жидкости и дебит переходящих скважин — средневзвешенные по действующему фонду на конец года, приёмистость — по действующему нагнетательному фонду; средний дебит новой скважины = добыча новых × 1000 / (дни × число новых). Компенсация в итоге считается по плотности, Bo и плотности воды каждого пласта. Годы складываются по календарю.</p>')}
-  ${it('7. Проверка', '<p>Расчёт добычи сверен с исходной формой «Прогноз добычи» в Excel по всем листам: добыча нефти и жидкости, дебиты, обводнённость, фонд, бурение, закачка, компенсация, накопленная добыча и газ совпадают с Excel до 0,01 по всем годам. Строки сравнения с проектным документом (КП6) и строки «нагнетательных в отработке», «резервных» — как в форме, заполняются по желанию.</p>')}`;
+  ${it('7. Проверка', '<p>Расчёт добычи сверен с исходной формой «Прогноз добычи» в Excel по всем листам: добыча нефти и жидкости, дебиты, обводнённость, фонд, бурение, закачка, компенсация, накопленная добыча и газ совпадают с Excel до 0,01 по всем годам. Строки «нагнетательных в отработке» и «резервных» — как в форме, заполняются по желанию.</p>')}`;
 }
 
 function tableHtml(rows, r, mode) {
   const Y = years(), list = rows.filter(x => mode === 'all' || x[4] === 'main');
   return `<div class="tw"><table class="t"><thead><tr><th class="nm">Показатель</th><th class="u">ед.</th>${Y.map(y => `<th>${y}</th>`).join('')}<th>Итого</th></tr></thead><tbody>${list.map(x => {
-    const a = r[x[0]] || []; const tot = ['oil', 'oilT', 'oilN', 'liq', 'liqT', 'liqN', 'gas', 'gasUsed', 'newW', 'nExpl', 'nExplor', 'nTransfer', 'drill', 'drillProd', 'drillAux', 'drillExplor', 'retire', 'toInj', 'inj', 'injIn', 'injRetire', 'revenue', 'revOil', 'revGas', 'ndpi', 'opex', 'opexVar', 'opexFix', 'opexInj', 'opexAdmin', 'transport', 'capex', 'capDrill', 'capExplor', 'capArr', 'capPpd', 'capOther', 'capPads', 'capSeis', 'nGS', 'drillGS', 'nInjDrill', 'pads', 'seis', 'projOil', 'projLiq', 'projWells', 'abandon', 'deprec', 'propTax', 'ebt', 'profitTax', 'netIncome', 'cf', 'dcf'].includes(x[0]);
+    const a = r[x[0]] || []; const tot = ['oil', 'oilT', 'oilN', 'liq', 'liqT', 'liqN', 'gas', 'gasUsed', 'newW', 'nExpl', 'nExplor', 'nTransfer', 'drill', 'drillProd', 'drillAux', 'drillExplor', 'retire', 'toInj', 'inj', 'injIn', 'injRetire', 'revenue', 'revOil', 'revGas', 'ndpi', 'opex', 'opexVar', 'opexFix', 'opexInj', 'opexAdmin', 'transport', 'capex', 'capDrill', 'capExplor', 'capArr', 'capPpd', 'capOther', 'capPads', 'capSeis', 'nGS', 'drillGS', 'nInjDrill', 'pads', 'seis', 'abandon', 'deprec', 'propTax', 'ebt', 'profitTax', 'netIncome', 'cf', 'dcf'].includes(x[0]);
     return `<tr class="${x[4] ? 'mn' : ''}"><td class="nm">${esc(x[1])}</td><td class="u">${esc(x[2])}</td>${a.map(v => `<td class="${v ? (v < 0 ? 'ng' : '') : 'z'}">${fmt(v, x[3])}</td>`).join('')}<td class="tt">${tot ? fmt(sum(a), x[3]) : ''}</td></tr>`; }).join('')}</tbody></table></div>`;
 }
 function breakEven(scope) {
