@@ -24,6 +24,27 @@ button{cursor:pointer}
 .mute{color:var(--mute)}
 .ic{flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.outbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 16px}
+.outbar .btn{display:inline-flex;gap:8px;align-items:center}
+.outbar .mute{font-size:13px}
+#printArea{display:none}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body.printing>*:not(#printArea){display:none!important}
+  body.printing #printArea{display:block}
+  body.printing{background:#fff!important}
+  #printArea{color:#1b2b33;font:12px/1.35 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .prh{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #3a8270;padding-bottom:6px;margin-bottom:8px}
+  .prh h1{font-size:22px;margin:0}.prh p{margin:2px 0 0;color:#5b6670}.prc{text-align:right;font-size:11px}
+  .prk{width:100%;border-collapse:separate;border-spacing:6px;margin:0 -6px 6px}.prk td{background:#f1f3f5;border-radius:8px;padding:6px 10px;width:25%}
+  .prk span{display:block;font-size:10px;color:#5b6670}.prk b{font-size:15px}
+  .prg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.prch{break-inside:avoid;border:1px solid #e3e7ea;border-radius:8px;padding:4px}.prch svg{width:100%;height:auto;display:block}
+  .prt{font-size:16px;margin:12px 0 6px;break-before:page}
+  .prtab{width:100%;border-collapse:collapse;font-size:10.5px}.prtab th,.prtab td{border:1px solid #cfd6db;padding:3px 5px;text-align:right}.prtab th{background:#1b2b33;color:#fff;font-weight:600}.prtab th small{display:block;font-weight:400;opacity:.8}
+  .prtab td:first-child,.prtab th:first-child{text-align:center}.prtab tbody tr:nth-child(even) td{background:#f6f8f9}.prtab tfoot td{font-weight:700;background:#e8f3ef}.prtab thead{display:table-header-group}.prtab tr{break-inside:avoid}
+  .prf{margin-top:8px;font-size:10px;color:#5b6670;text-align:center}
+}
 </style>
 </head>
 <body>
@@ -69,7 +90,7 @@ button{cursor:pointer}
       <button type="button" id="bCopy">Копия</button>
       <button type="button" id="bJson">Сохранить в файл</button>
       <label>Открыть файл<input id="fJson" type="file" accept=".json,application/json" hidden></label>
-      <button type="button" id="bXlsx">Выгрузить в Excel</button>
+      <button type="button" id="bPrint">Напечатать отчёт</button><button type="button" id="bXlsx">Сохранить в Excel</button>
       <button type="button" id="bDelProj">Удалить проект</button>
       <button type="button" data-act="undo">Отменить последнее действие</button>
     </div>
@@ -1155,6 +1176,8 @@ const series = (scope, key) => IND[key]?.econ ? econOf(scope)[key] : prodOf(scop
 
 // ---------- Отрисовка: каркас ----------
 const IC = {
+  print: '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+  save: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/>',
   chart: '<path d="M3 3v18h18"/><path d="M7 15l4-5 4 3 5-7"/>',
   sliders: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
   rig: '<path d="M12 2l-6 20M12 2l6 20M8.5 13h7M7.2 17.5h9.6M10 8h4"/><path d="M4 22h16"/>',
@@ -1197,7 +1220,7 @@ function pageHead() {
   const Y = years(), t = tabOf(ui.step);
   return `<section class="ph"><button type="button" class="pt" data-act="projMenu" aria-label="Выбрать проект"><h1>${esc(P.name)}</h1>${ico('chev', 22)}</button>
     <p class="meta"><span>${ico('pin', 17)}${esc(regionLine())}</span><i></i><span>${ico('cal', 17)}${Y[0]}–${Y[Y.length - 1]} гг.</span></p>
-    <div class="pa"><button type="button" class="pb ${t === 'input' ? 'cur' : ''}" data-step="obj">${ico('sliders', 18)}Исходные данные</button><button type="button" class="pb gr ${t === 'wells' ? 'cur' : ''}" data-step="wells">${ico('rig', 18)}План бурения</button><button type="button" class="pb sq" id="bXlsx2" aria-label="Выгрузить в Excel" title="Выгрузить в Excel">${ico('down', 20)}</button><button type="button" class="pb sq un" data-act="undo" aria-label="Отменить" title="Отменить (Ctrl+Z)" ${undoStack.length ? '' : 'disabled'}>${ico('undo', 20)}</button></div></section>`;
+    <div class="pa"><button type="button" class="pb ${t === 'input' ? 'cur' : ''}" data-step="obj">${ico('sliders', 18)}Исходные данные</button><button type="button" class="pb gr ${t === 'wells' ? 'cur' : ''}" data-step="wells">${ico('rig', 18)}План бурения</button><button type="button" class="pb sq" id="bPrint2" aria-label="Напечатать отчёт" title="Напечатать отчёт">${ico('print', 18)}</button><button type="button" class="pb sq" id="bXlsx2" aria-label="Выгрузить в Excel" title="Выгрузить в Excel">${ico('down', 20)}</button><button type="button" class="pb sq un" data-act="undo" aria-label="Отменить" title="Отменить (Ctrl+Z)" ${undoStack.length ? '' : 'disabled'}>${ico('undo', 20)}</button></div></section>`;
 }
 function renderAll() {
   compute(); if (!validScope(ui.scope)) ui.scope = 'all';
@@ -1367,6 +1390,7 @@ function viewResult() {
     ${kcard('target', 'o', 'Безубыточная цена', be === null ? '–' : fmtS(be), be === null ? '' : '$/барр', 'Urals, при которой ЧДД = 0')}
   </div>
   ${warns.length ? `<div class="warns">${warns.map(w => `<p>${esc(w)}</p>`).join('')}</div>` : ''}
+  <div class="outbar"><button type="button" class="btn" id="bXlsx3">${ico('save', 18)}Сохранить в Excel</button><button type="button" class="btn" id="bPrint3">${ico('print', 18)}Напечатать</button><span class="mute">Файл сохраняется на этот компьютер или телефон, в интернет ничего не отправляется</span></div>
   ${dynCard(s)}
   ${balanceCard(r)}
   ${yearsCard(s)}
@@ -1489,7 +1513,7 @@ function refRows(list) {
 }
 
 // ---------- Загрузка месторождения (каталог встроен только в личную версию) ----------
-const GBF_B64 = null;
+const GBF_B64 = /*GB_FIELDS*/null;
 const GBF_ON = !!GBF_B64;
 let GBF = null, GBF_EMB = null, GBF_MERGED = null;
 async function gbCatalog() {
@@ -2061,6 +2085,8 @@ document.addEventListener('click', e => {
       const rest = Object.values(store.projects).sort((a, b) => b.updatedAt - a.updatedAt); P = rest[0] ? normalize(rest[0]) : exampleProject(); undoStack = []; ui.scope = 'all'; persist(); renderAll(); toast('Проект удалён'); return; }
     case 'bJson': saveFile(P.name + '.json', JSON.stringify(P, null, 1)); return;
     case 'bXlsx': exportXlsx(); return;
+    case 'bPrint': case 'bPrint2': case 'bPrint3': menu(false); printReport(); return;
+    case 'bXlsx3': exportXlsx(); return;
     case 'bInstall': case 'bInstall2': menu(false); installApp(); return;
     case 'bShare': case 'bShare2': menu(false); shareApp(); return;
   }
@@ -2121,6 +2147,7 @@ function exportXlsx() {
   const credit = ['Разработано Кикаев М.А. · Прогноз добычи нефти и газа · ' + new Date().toLocaleDateString('ru-RU')];
   const block = (rows, r) => rows.map((x, j) => [j + 1, x[1].trim(), x[2], ...(r[x[0]] || []).map(v => +(+v).toFixed(Math.max(x[3], 2)))]);
   const add = (aoa, nm, wide) => { const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = wide ? [{ wch: 46 }, { wch: 18 }, { wch: 60 }] : [{ wch: 4 }, { wch: 46 }, { wch: 9 }, ...Y.map(() => ({ wch: 10 }))]; XLSX.utils.book_append_sheet(wb, ws, sn(nm)); };
+  const nChart = addChartsSheet(wb, 'Прогноз добычи и экономика — ' + P.name + ' (весь участок)', credit); used.add('Графики');
   // сводка
   const scs = [{ s: 'all', n: P.name + ' — итого' }, ...P.fields.flatMap(f => [{ s: 'f:' + f.id, n: f.name }, ...f.layers.map(L => ({ s: 'l:' + L.id, n: '  ' + f.name + ' · ' + L.name }))])];
   const sv = [credit, [], ['Объект', 'Нефть, тыс. т', 'Газ, млн м³', 'Новых скважин', 'НИЗ, тыс. т', 'Отбор НИЗ на конец, %', 'Капвложения, млн руб', 'ЧДД, млн руб', 'ВНД, %', 'Окупаемость, лет', 'ИД']];
@@ -2145,8 +2172,125 @@ function exportXlsx() {
   add([credit, ['Падение дебита жидкости и рост обводнённости переходящих скважин — ' + (P.profile.on ? 'единый профиль проекта' : 'типовые профили пластов')], [], ['', 'Год работы', '', ...P.profile.kLiq.map((_, j) => j + 1)], ['', 'Коэф. дебита жидкости', '% к пред. году', ...P.profile.kLiq], ['', 'Прирост обводнённости', 'п.п. в год', ...P.profile.dWc],
     [], ['', 'КУСТЫ И СЕЙСМОРАЗВЕДКА 3Д', '', ...Y], ...P.fields.flatMap(f => [['', f.name + ': новые кусты', 'шт', ...f.pads.map(num)], ['', f.name + ': сейсмика 3Д', 'км²', ...f.seis.map(num)], ['', f.name + ': стоимость сейсмики (' + num(f.seisRate) + ' млн руб/км²)', 'млн руб', ...f.seis.map(v => +(num(v) * num(f.seisRate)).toFixed(1))]])], 'Профиль, кусты, сейсмика');
   add([credit, [], ['Параметр', 'Значение'], ...Object.keys(P.econ).map(k => [lbl[k] || k, P.econ[k] === undefined ? '' : String(P.econ[k])]), [], ['Источники'], ...SOURCES.map(s => [s[0], '', s[1]])], 'Исходные экономики', true);
-  const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+  let out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+  try { out = xlPostProcess(new Uint8Array(out), nChart, wb.SheetNames.length); } catch (e) { console.warn('charts', e); }
   saveFile('Прогноз добычи ' + P.name + '.xlsx', new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+}
+
+// ---------- Excel: лист «Графики» с настоящими диаграммами Excel и настройкой печати ----------
+const XL_COLS = [['year', 'Год', ''], ['oil', 'Нефть', 'тыс. т'], ['liq', 'Жидкость', 'тыс. т'], ['gas', 'Попутный газ', 'млн м³'], ['wc', 'Обводнённость', '%'],
+  ['newW', 'Ввод скважин', 'шт'], ['active', 'Действующий фонд', 'шт'], ['capex', 'Капвложения', 'млн руб'], ['cf', 'ЧДП', 'млн руб'], ['cumNpv', 'Накопленный ЧДД', 'млн руб']];
+const XL_HEAD_ROW = 38; // строка заголовка таблицы (1-based): графики на первой странице, таблица — на второй
+function xlChartData(scope) {
+  const r = prodOf(scope), ec = econOf(scope), Y = r.year; let acc = 0;
+  const cumNpv = Y.map((_, i) => (acc += (ec.dcf ? ec.dcf[i] : 0) || 0));
+  return Y.map((y, i) => XL_COLS.map(([k]) => k === 'year' ? y : k === 'cumNpv' ? +cumNpv[i].toFixed(1) : ['capex', 'cf'].includes(k) ? +((ec[k] || [])[i] || 0).toFixed(1) : +(+((r[k] || [])[i] || 0)).toFixed(k === 'gas' ? 2 : 1)));
+}
+function addChartsSheet(wb, title, credit) {
+  const rows = xlChartData('all'), aoa = [[title], credit];
+  while (aoa.length < XL_HEAD_ROW - 1) aoa.push([]);
+  aoa.push(XL_COLS.map(c => c[1] + (c[2] ? ', ' + c[2] : '')), ...rows);
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols'] = XL_COLS.map((c, i) => ({ wch: i ? Math.max(14, (c[1] + c[2]).length + 3) : 8 }));
+  ws['!margins'] = { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.3, footer: 0.3 };
+  XLSX.utils.book_append_sheet(wb, ws, 'Графики');
+  return rows.length;
+}
+const xe = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const A_NS = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"';
+function xlRich(t, sz = 1200, b = 1) { return `<c:tx><c:rich><a:bodyPr ${A_NS}/><a:p ${A_NS}><a:pPr><a:defRPr sz="${sz}" b="${b}"/></a:pPr><a:r><a:rPr lang="ru-RU" sz="${sz}" b="${b}"/><a:t>${xe(t)}</a:t></a:r></a:p></c:rich></c:tx>`; }
+function xlChartXml(spec, n) {
+  const sh = "'Графики'", r0 = XL_HEAD_ROW + 1, r1 = XL_HEAD_ROW + n, colL = i => String.fromCharCode(65 + i);
+  const cat = `<c:cat><c:numRef><c:f>${sh}!$A$${r0}:$A$${r1}</c:f></c:numRef></c:cat>`;
+  let idx = 0;
+  const ser = (col, color, kind) => { const i = idx++, c = colL(col); const sp = kind === 'bar' ? `<c:spPr><a:solidFill ${A_NS}><a:srgbClr val="${color}"/></a:solidFill></c:spPr><c:invertIfNegative val="0"/>` : `<c:spPr><a:ln ${A_NS} w="28575" cap="rnd"><a:solidFill><a:srgbClr val="${color}"/></a:solidFill><a:round/></a:ln></c:spPr><c:marker><c:symbol val="none"/></c:marker>`;
+    return `<c:ser><c:idx val="${i}"/><c:order val="${i}"/><c:tx><c:strRef><c:f>${sh}!$${c}$${XL_HEAD_ROW}</c:f></c:strRef></c:tx>${sp}${cat}<c:val><c:numRef><c:f>${sh}!$${c}$${r0}:$${c}$${r1}</c:f></c:numRef></c:val>${kind === 'bar' ? '' : '<c:smooth val="0"/>'}</c:ser>`; };
+  const group = (g, ax) => g.kind === 'bar' ? `<c:barChart><c:barDir val="col"/><c:grouping val="clustered"/><c:varyColors val="0"/>${g.s.map(s => ser(s[0], s[1], 'bar')).join('')}<c:gapWidth val="60"/><c:axId val="10"/><c:axId val="${ax}"/></c:barChart>`
+    : `<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>${g.s.map(s => ser(s[0], s[1], 'line')).join('')}<c:marker val="1"/><c:axId val="10"/><c:axId val="${ax}"/></c:lineChart>`;
+  const valAx = (id, t, pos, cross) => `<c:valAx><c:axId val="${id}"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="${pos}"/>${id === 100 ? `<c:majorGridlines><c:spPr><a:ln ${A_NS} w="6350"><a:solidFill><a:srgbClr val="E3E7EA"/></a:solidFill></a:ln></c:spPr></c:majorGridlines>` : ''}${t ? `<c:title>${xlRich(t, 900, 0)}<c:overlay val="0"/></c:title>` : ''}<c:numFmt formatCode="# ##0" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:crossAx val="10"/><c:crosses val="${cross}"/><c:crossBetween val="between"/></c:valAx>`;
+  const sec = spec.g.length > 1 && !spec.same;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" ${A_NS} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><c:roundedCorners val="0"/><c:chart><c:title>${xlRich(spec.t)}<c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/><c:plotArea><c:layout/>${group(spec.g[0], 100)}${spec.g[1] ? group(spec.g[1], sec ? 200 : 100) : ''}<c:catAx><c:axId val="10"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:numFmt formatCode="0" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="low"/><c:crossAx val="100"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx>${valAx(100, spec.y1, 'l', 'autoZero')}${sec ? valAx(200, spec.y2, 'r', 'max') : ''}</c:plotArea><c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend><c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart><c:printSettings><c:headerFooter/><c:pageMargins b="0.75" l="0.7" r="0.7" t="0.75" header="0.3" footer="0.3"/><c:pageSetup orientation="landscape"/></c:printSettings></c:chartSpace>`;
+}
+const XL_CHARTS = [
+  { t: 'Добыча нефти и жидкости, обводнённость', y1: 'тыс. т', y2: '%', g: [{ kind: 'line', s: [[1, '3A8270'], [2, '4A7FD6']] }, { kind: 'line', s: [[4, 'D39A4A']] }], at: [0, 2] },
+  { t: 'Ввод новых скважин и действующий фонд', y1: 'скв.', y2: 'скв.', g: [{ kind: 'bar', s: [[5, '8467D6']] }, { kind: 'line', s: [[6, '1B2B33']] }], at: [5, 2] },
+  { t: 'Попутный газ', y1: 'млн м³', g: [{ kind: 'line', s: [[3, '4A7FD6']] }], at: [0, 19] },
+  { t: 'Денежный поток', y1: 'млн руб', same: 1, g: [{ kind: 'bar', s: [[8, '6FBFA3'], [7, 'E07A5F']] }, { kind: 'line', s: [[9, '1B2B33']] }], at: [5, 19] }];
+function xlPostProcess(u8, nRows, nSheets) {
+  const CFB = XLSX.CFB, zip = CFB.read(u8, { type: 'array' });
+  const fnd = p => CFB.find(zip, '/' + p) || CFB.find(zip, p);
+  const get = p => { const f = fnd(p); return f ? new TextDecoder().decode(f.content) : null; };
+  const put = (p, s) => { const f = fnd(p), data = new TextEncoder().encode(s); if (f) f.content = data; else CFB.utils.cfb_add(zip, p, data); };
+  // печать всех листов: альбомная ориентация, по ширине страницы
+  for (let i = 1; i <= nSheets; i++) {
+    const p = 'xl/worksheets/sheet' + i + '.xml'; let x = get(p); if (!x) continue;
+    x = x.replace(/<sheetPr\/>/, '');
+    if (/<sheetPr[ >]/.test(x)) x = x.replace(/<sheetPr([^>]*)>/, '<sheetPr$1><pageSetUpPr fitToPage="1"/>'); else x = x.replace(/(<worksheet[^>]*>)/, '$1<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>');
+    const ps = '<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>' + (i === 1 ? `<rowBreaks count="1" manualBreakCount="1"><brk id="${XL_HEAD_ROW - 2}" max="16383" man="1"/></rowBreaks><drawing r:id="rIdDr1"/>` : '');
+    if (/<pageMargins[^>]*\/>/.test(x)) x = x.replace(/(<pageMargins[^>]*\/>)/, '$1' + ps); else x = x.replace('</worksheet>', '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>' + ps + '</worksheet>');
+    if (i === 1 && !/xmlns:r=/.test(x)) x = x.replace(/<worksheet /, '<worksheet xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ');
+    put(p, x);
+  }
+  const relP = 'xl/worksheets/_rels/sheet1.xml.rels', rel = '<Relationship Id="rIdDr1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/>';
+  const old = get(relP); put(relP, old ? old.replace('</Relationships>', rel + '</Relationships>') : `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rel}</Relationships>`);
+  const W = 13.2 * 360000, H = 8.2 * 360000;
+  put('xl/drawings/drawing1.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" ${A_NS}>${XL_CHARTS.map((c, i) => `<xdr:oneCellAnchor><xdr:from><xdr:col>${c.at[0]}</xdr:col><xdr:colOff>${c.at[0] ? 180000 : 0}</xdr:colOff><xdr:row>${c.at[1]}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext cx="${Math.round(W)}" cy="${Math.round(H)}"/><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="${i + 2}" name="Диаграмма ${i + 1}"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="rIdC${i + 1}"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:oneCellAnchor>`).join('')}</xdr:wsDr>`);
+  put('xl/drawings/_rels/drawing1.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${XL_CHARTS.map((_, i) => `<Relationship Id="rIdC${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart" Target="../charts/chart${i + 1}.xml"/>`).join('')}</Relationships>`);
+  XL_CHARTS.forEach((c, i) => put(`xl/charts/chart${i + 1}.xml`, xlChartXml(c, nRows)));
+  let ct = get('[Content_Types].xml');
+  ct = ct.replace('</Types>', '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' + XL_CHARTS.map((_, i) => `<Override PartName="/xl/charts/chart${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>`).join('') + '</Types>');
+  put('[Content_Types].xml', ct);
+  return CFB.write(zip, { fileType: 'zip', type: 'array', compression: true });
+}
+
+// ---------- Печать отчёта ----------
+function svgChart(o) { // o: {title, x:[years], lines:[{v,c,n,ax}], bars:[{v,c,n}], y1, y2}
+  const W = 1000, H = 330, L = 64, Rr = o.y2 ? 64 : 24, T = 34, B = 58, pw = W - L - Rr, ph = H - T - B, N = o.x.length;
+  const nice = m => { if (m <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(m))), f = m / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; };
+  const left = [...(o.bars || []), ...(o.lines || []).filter(l => l.ax !== 2)], right = (o.lines || []).filter(l => l.ax === 2);
+  const mn1 = Math.min(0, ...left.flatMap(s => s.v)), mx1 = nice(Math.max(1e-9, ...left.flatMap(s => s.v))), lo1 = mn1 < 0 ? -nice(-mn1) : 0;
+  const mx2 = right.length ? nice(Math.max(1e-9, ...right.flatMap(s => s.v))) : 1;
+  const x = i => L + pw * (N === 1 ? .5 : (i + .5) / N), y1 = v => T + ph * (1 - (v - lo1) / (mx1 - lo1)), y2 = v => T + ph * (1 - v / mx2);
+  let g = `<text x="${L}" y="20" font-size="16" font-weight="700" fill="#1b2b33">${xe(o.title)}</text>`;
+  for (let k = 0; k <= 4; k++) { const v = lo1 + (mx1 - lo1) * k / 4, yy = y1(v); g += `<line x1="${L}" x2="${W - Rr}" y1="${yy}" y2="${yy}" stroke="#e3e7ea"/><text x="${L - 6}" y="${yy + 4}" font-size="11" text-anchor="end" fill="#5b6670">${fmtS(v, 0)}</text>`; if (right.length) g += `<text x="${W - Rr + 6}" y="${y2(mx2 * k / 4) + 4}" font-size="11" fill="#5b6670">${fmtS(mx2 * k / 4, 0)}</text>`; }
+  const bw = pw / N * .7 / Math.max(1, (o.bars || []).length);
+  (o.bars || []).forEach((s, j) => s.v.forEach((v, i) => { if (!v) return; const yy = y1(Math.max(v, 0)), h = Math.abs(y1(v) - y1(0)); g += `<rect x="${x(i) - pw / N * .35 + j * bw}" y="${yy}" width="${bw - 1}" height="${Math.max(h, .5)}" fill="${s.c}" rx="2"/>`; }));
+  (o.lines || []).forEach(s => { const yy = s.ax === 2 ? y2 : y1; g += `<polyline fill="none" stroke="${s.c}" stroke-width="2.5" stroke-linejoin="round" points="${s.v.map((v, i) => `${x(i).toFixed(1)},${yy(v).toFixed(1)}`).join(' ')}"/>`; });
+  const step = Math.ceil(N / 14); o.x.forEach((v, i) => { if ((i % step === 0 && N - 1 - i >= step * .6) || i === N - 1) g += `<text x="${x(i)}" y="${T + ph + 16}" font-size="11" text-anchor="middle" fill="#5b6670">${v}</text>`; });
+  if (o.y1) g += `<text x="14" y="${T + ph / 2}" font-size="11" fill="#5b6670" transform="rotate(-90 14 ${T + ph / 2})" text-anchor="middle">${xe(o.y1)}</text>`;
+  if (o.y2) g += `<text x="${W - 10}" y="${T + ph / 2}" font-size="11" fill="#5b6670" transform="rotate(90 ${W - 10} ${T + ph / 2})" text-anchor="middle">${xe(o.y2)}</text>`;
+  let lx = L; [...(o.bars || []).map(s => ({ ...s, b: 1 })), ...(o.lines || [])].forEach(s => { const t = s.n + (s.ax === 2 ? ' (правая ось)' : ''); g += `${s.b ? `<rect x="${lx}" y="${H - 18}" width="14" height="10" fill="${s.c}" rx="2"/>` : `<line x1="${lx}" x2="${lx + 16}" y1="${H - 13}" y2="${H - 13}" stroke="${s.c}" stroke-width="3"/>`}<text x="${lx + 22}" y="${H - 9}" font-size="12" fill="#1b2b33">${xe(t)}</text>`; lx += 30 + t.length * 6.6; });
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif">${g}</svg>`;
+}
+function buildPrint() {
+  compute();
+  const s = ui.scope && validScope(ui.scope) ? ui.scope : 'all', r = prodOf(s), ec = econOf(s), Y = r.year, rows = xlChartData(s);
+  const scopeName = s === 'all' ? 'весь участок' : s.startsWith('f:') ? P.fields.find(f => 'f:' + f.id === s)?.name : (allLayers().find(x => 'l:' + x.L.id === s)?.L.name || '');
+  const col = k => rows.map(rw => rw[XL_COLS.findIndex(c => c[0] === k)]);
+  const kp = [['Нефть за период', fmtS(sum(r.oil), 1) + ' тыс. т'], ['Попутный газ', fmtS(sum(r.gas), 2) + ' млн м³'], ['Ввод скважин', fmt(sum(r.newW), 0) + ' скв.'], ['НИЗ / отбор на конец', fmtS(r.reserves.niz, 0) + ' тыс. т / ' + fmtS(r.otbor[Y.length - 1], 1) + '%'],
+    ['Капвложения', fmtS(ec.totCapex, 0) + ' млн руб'], ['ЧДД (' + (P.econ.discountRate ?? 15) + '%)', fmtS(ec.npv, 0) + ' млн руб'], ['ВНД', ec.irr == null ? '—' : fmtS(ec.irr * 100, 1) + '%'], ['Окупаемость', ec.payback ? fmtS(ec.payback.years, 1) + ' лет' : '—']];
+  const ch = [
+    svgChart({ title: 'Добыча нефти и жидкости, обводнённость', x: Y, y1: 'тыс. т', y2: '%', lines: [{ v: col('oil'), c: '#3a8270', n: 'Нефть, тыс. т' }, { v: col('liq'), c: '#4a7fd6', n: 'Жидкость, тыс. т' }, { v: col('wc'), c: '#d39a4a', n: 'Обводнённость, %', ax: 2 }] }),
+    svgChart({ title: 'Ввод новых скважин и действующий фонд', x: Y, y1: 'скв.', y2: 'скв.', bars: [{ v: col('newW'), c: '#8467d6', n: 'Ввод скважин' }], lines: [{ v: col('active'), c: '#1b2b33', n: 'Действующий фонд', ax: 2 }] }),
+    svgChart({ title: 'Попутный газ', x: Y, y1: 'млн м³', lines: [{ v: col('gas'), c: '#4a7fd6', n: 'Попутный газ, млн м³' }] }),
+    svgChart({ title: 'Денежный поток', x: Y, y1: 'млн руб', bars: [{ v: col('cf'), c: '#6fbfa3', n: 'Чистый денежный поток' }, { v: col('capex').map(v => -v), c: '#e07a5f', n: 'Капвложения (−)' }], lines: [{ v: col('cumNpv'), c: '#1b2b33', n: 'Накопленный ЧДД' }] })];
+  return `<header class="prh"><div><h1>${esc(P.name)}</h1><p>Прогноз добычи нефти и газа · ${esc(scopeName || '')} · ${Y[0]}–${Y[Y.length - 1]} гг. · ${esc(regionLine())}</p></div><p class="prc">Разработано Кикаев М.А.<br>${new Date().toLocaleDateString('ru-RU')}</p></header>
+  <table class="prk">${[0, 1].map(j => `<tr>${kp.slice(j * 4, j * 4 + 4).map(k => `<td><span>${k[0]}</span><b>${k[1]}</b></td>`).join('')}</tr>`).join('')}</table>
+  <div class="prg">${ch.map(c => `<div class="prch">${c}</div>`).join('')}</div>
+  <h2 class="prt">Прогноз по годам</h2>
+  <table class="prtab"><thead><tr>${XL_COLS.map(c => `<th>${c[1]}${c[2] ? `<small>${c[2]}</small>` : ''}</th>`).join('')}</tr></thead><tbody>${rows.map(rw => `<tr>${rw.map((v, i) => `<td>${i ? fmtS(Math.abs(v) < 0.05 ? 0 : v, XL_COLS[i][0] === 'gas' ? 2 : ['newW', 'active'].includes(XL_COLS[i][0]) ? 0 : 1) : v}</td>`).join('')}</tr>`).join('')}</tbody>
+  <tfoot><tr><td>Итого</td>${XL_COLS.slice(1).map(c => `<td>${['oil', 'liq', 'gas', 'newW', 'capex', 'cf'].includes(c[0]) ? fmtS(sum(col(c[0])), c[0] === 'gas' ? 2 : c[0] === 'newW' ? 0 : 1) : ''}</td>`).join('')}</tr></tfoot></table>
+  <p class="prf">Разработано Кикаев М.А. · Прогноз добычи нефти и газа · расчёт выполнен на устройстве пользователя</p>`;
+}
+function printReport() {
+  let el = $('#printArea'); if (!el) { el = document.createElement('div'); el.id = 'printArea'; document.body.appendChild(el); }
+  el.innerHTML = buildPrint();
+  document.body.classList.add('printing');
+  const done = () => { document.body.classList.remove('printing'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  setTimeout(() => { try { window.print(); } catch (e) { toast('Печать недоступна в этом окне — откройте приложение в браузере или сохраните в Excel'); done(); } }, 50);
 }
 
 // ---------- Аккаунт Claude (если открыто как артефакт) ----------
