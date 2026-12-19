@@ -43,6 +43,10 @@ button{cursor:pointer}
   .prt{font-size:16px;margin:12px 0 6px;break-before:page}
   .prtab{width:100%;border-collapse:collapse;font-size:10.5px}.prtab th,.prtab td{border:1px solid #cfd6db;padding:3px 5px;text-align:right}.prtab th{background:#1b2b33;color:#fff;font-weight:600}.prtab th small{display:block;font-weight:400;opacity:.8}
   .prtab td:first-child,.prtab th:first-child{text-align:center}.prtab tbody tr:nth-child(even) td{background:#f6f8f9}.prtab tfoot td{font-weight:700;background:#e8f3ef}.prtab thead{display:table-header-group}.prtab tr{break-inside:avoid}
+  #printArea.pm-pres .sl{width:297mm;height:210mm;aspect-ratio:auto;border-radius:0;box-shadow:none;break-after:page;page-break-after:always;break-inside:avoid}
+  #printArea.pm-pres .sl:last-child{break-after:auto;page-break-after:auto}
+  #printArea.pm-brief .prch{margin:4px 0 8px}#printArea.pm-brief .prk b{font-size:13px}
+  .prtab.brief{font-size:10.5px}.prtab.brief th{font-size:9.5px;line-height:1.15}.prtab.brief td{padding:2.5px 5px}
   .prf{margin-top:8px;font-size:10px;color:#5b6670;text-align:center}
 }
 </style>
@@ -90,7 +94,7 @@ button{cursor:pointer}
       <button type="button" id="bCopy">Копия</button>
       <button type="button" id="bJson">Сохранить в файл</button>
       <label>Открыть файл<input id="fJson" type="file" accept=".json,application/json" hidden></label>
-      <button type="button" id="bPrint">Напечатать отчёт</button><button type="button" id="bXlsx">Сохранить в Excel</button>
+      <button type="button" id="bPrint">Печать и презентация</button><button type="button" id="bXlsx">Полный расчёт в Excel</button>
       <button type="button" id="bDelProj">Удалить проект</button>
       <button type="button" data-act="undo">Отменить последнее действие</button>
     </div>
@@ -365,6 +369,70 @@ small.gbl{display:block;color:var(--mute);font-size:12px;margin-top:3px;line-hei
 .gs{grid-template-columns:1fr;gap:6px}.gs button{align-items:center;padding:9px 12px;min-height:52px}.gs button b,.gs button small{overflow-wrap:break-word}}
 @media(max-width:560px){.gn .btn{flex:1 1 100%}.cw{grid-template-columns:26px minmax(0,1fr)}.cw .link{grid-column:2;justify-self:start;min-height:36px}}
 
+/* ===== Отчёты и презентация ===== */
+.rep .ch{margin-bottom:10px}
+.repg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.repg button,.pchoice button{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;min-width:0;min-height:64px}
+.repg .ic,.pchoice .ic{flex:none;margin-top:1px;color:var(--g)}
+.repg span,.pchoice span{display:grid;gap:3px;min-width:0}
+.repg b,.pchoice b{font-size:16px;line-height:1.25}.repg small,.pchoice small{font-size:13px;color:var(--mute);line-height:1.35}
+.repg button.pri{background:var(--g);border-color:var(--g);color:#fff}.repg button.pri .ic,.repg button.pri small{color:#fff;opacity:.92}
+.repg button:hover,.pchoice button:hover{border-color:var(--g)}
+.pchoice{display:grid;gap:8px;margin-bottom:10px}
+@media(max-width:620px){.repg{grid-template-columns:1fr}}
+#presV{position:fixed;inset:0;z-index:100;background:#20303a;overflow:auto;display:none;padding-bottom:40px;-webkit-overflow-scrolling:touch}
+#presV.open{display:block}
+html.noscroll,html.noscroll body{overflow:hidden}
+.pvbar{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:#1b2b33;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.pvbar b{flex:1 1 200px;font-size:16px;min-width:0}
+.pvbar .btn{display:inline-flex;gap:8px;align-items:center}
+.pvbar .btn:not(.pri){background:transparent;color:#fff;border:1px solid #5a6e78}
+.pvs{display:grid;gap:18px;max-width:1100px;margin:18px auto 0;padding:0 12px}
+.pvh{color:#b3c3c9;text-align:center;font-size:13px;margin:14px 12px 0}
+.sl{container-type:inline-size;aspect-ratio:297/210;background:#fff;color:#1b2b33;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 6px 24px rgba(0,0,0,.3);font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sl>header{display:flex;justify-content:space-between;align-items:flex-start;gap:2cqw;padding:2.6cqw 4cqw 1cqw;border-top:.7cqw solid #3a8270}
+.sl h2{font-size:2.9cqw;margin:0;letter-spacing:-.02em;line-height:1.1;color:#1b2b33}
+.sl>header p{margin:.5cqw 0 0;font-size:1.3cqw;color:#6b7780}
+.sl .plogo{font-size:1.15cqw;color:#6b7780;font-weight:600;text-align:right;max-width:30cqw}
+.sl .pbody{flex:1;min-height:0;display:flex;flex-direction:column;gap:1.3cqw;padding:.6cqw 4cqw 1cqw}
+.sl>footer{display:flex;justify-content:space-between;gap:2cqw;margin:0 4cqw;padding:.9cqw 0 1.4cqw;font-size:1cqw;color:#8a959d;border-top:1px solid #eef1f3}
+.sl .ptl{background:#f2f5f6;border-radius:1.2cqw;padding:1.1cqw 1.4cqw;display:flex;flex-direction:column;justify-content:center;gap:.3cqw;min-width:0}
+.sl .ptl span{font-size:1.3cqw;color:#6b7780}
+.sl .ptl b{font-size:2.6cqw;letter-spacing:-.02em;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sl .ptl b small{font-size:1.25cqw;font-weight:500;color:#6b7780}
+.sl .ptl em{font-style:normal;font-size:1.15cqw;color:#6b7780}
+.sl .ptl.spos b{color:#2f7d68}.sl .ptl.sneg b{color:#c9423a}.sl .sneg{color:#c9423a}.sl .spos{color:#2f7d68}
+.sl .pgrid{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:1.1cqw;flex:1;min-height:0}
+.sl .pch{flex:1;min-height:0;display:flex;align-items:stretch}.sl .pch svg{width:100%;height:100%;display:block}
+.sl .pfacts{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1cqw}.sl .pfacts .ptl b{font-size:2cqw}
+.sl .p2{display:grid;grid-template-columns:minmax(0,37%) minmax(0,1fr);gap:2.5cqw;flex:1;min-height:0}
+.sl .p2.p2e{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.sl .pkv p{display:flex;justify-content:space-between;gap:1cqw;margin:0;padding:.65cqw 0;border-bottom:1px solid #e6eaed;font-size:1.3cqw}
+.sl .pkv p b{font-variant-numeric:tabular-nums;white-space:nowrap}.sl .pkv p.pbt{border-bottom:0;font-weight:700;background:#e2f2ec;padding:.7cqw 1cqw;border-radius:.8cqw;margin-top:.4cqw}
+.sl .pkk{display:grid;grid-template-columns:repeat(2,1fr);gap:.9cqw;margin-top:1.1cqw}.sl .pkk .ptl{padding:.8cqw 1.2cqw}.sl .pkk .ptl b{font-size:1.9cqw}
+.sl .pstr{display:flex;height:2cqw;border-radius:1cqw;overflow:hidden;gap:2px;flex:none}.sl .pstr i{min-width:2px}
+.sl .pstl{display:flex;flex-wrap:wrap;gap:.5cqw 1.8cqw;font-size:1.1cqw}.sl .pstl i{display:inline-block;width:1.1cqw;height:1.1cqw;border-radius:.3cqw;margin-right:.5cqw;vertical-align:-.15cqw}.sl .pstl .mute{color:#6b7780}
+.sl .pcap>div{margin-bottom:1cqw}.sl .pcap p{display:flex;gap:1cqw;align-items:baseline;margin:0 0 .4cqw;font-size:1.3cqw}.sl .pcap p span{flex:1}.sl .pcap p b{font-variant-numeric:tabular-nums}.sl .pcap p em{font-style:normal;color:#6b7780;width:4cqw;text-align:right}
+.sl .pcap i{display:block;height:1.1cqw;background:#eef1f3;border-radius:.6cqw;overflow:hidden}.sl .pcap i s{display:block;height:100%;border-radius:.6cqw}
+.sl .ptotc{display:flex;justify-content:space-between;font-size:1.5cqw;font-weight:700;background:#e2f2ec;padding:.9cqw 1.2cqw;border-radius:.9cqw;margin:1.4cqw 0 0}
+.sl .pnote{font-size:1.1cqw;color:#6b7780;margin:.6cqw 0 0}
+.sl .ptab{width:100%;border-collapse:collapse;font-size:1.25cqw}
+.sl .ptab th{background:#1b2b33;color:#fff;font-weight:600;padding:.7cqw 1cqw;text-align:right;font-size:1.05cqw;line-height:1.2}.sl .ptab th:first-child{text-align:left}
+.sl .ptab td{padding:.6cqw 1cqw;border-bottom:1px solid #e6eaed;text-align:right;font-variant-numeric:tabular-nums}.sl .ptab td:first-child{text-align:left}
+.sl .ptab td small{display:block;font-size:.95cqw;color:#6b7780;font-weight:400}.sl .ptab tr.pfr td{font-weight:600;background:#f6f8f9}.sl .ptab td.pl{padding-left:3cqw;color:#3d4a52}.sl .ptab tr.ptot td{font-weight:700;background:#e2f2ec;border-bottom:0}
+.sl .pcon{margin:0 0 1.4cqw;padding-left:2cqw;font-size:1.35cqw;line-height:1.4}.sl .pcon li{margin-bottom:.6cqw}
+.sl .pas{width:100%;border-collapse:collapse;font-size:1.15cqw}.sl .pas td{padding:.45cqw 0;border-bottom:1px solid #e6eaed}.sl .pas td:last-child{text-align:right;font-weight:600}
+.sl.cover{background:#1b2b33}
+.sl .pcv{flex:1;display:flex;flex-direction:column;padding:6cqw 6cqw 3cqw;color:#fff;background:linear-gradient(135deg,#1b2b33 0%,#1f3a3a 55%,#2f6b5c 100%);position:relative;overflow:hidden}
+.sl .pcv::before{content:"";position:absolute;right:-12cqw;top:-14cqw;width:48cqw;height:48cqw;border-radius:50%;border:5cqw solid rgba(111,214,181,.10)}
+.sl .pcv::after{content:"";position:absolute;left:6cqw;top:4cqw;width:8cqw;height:.6cqw;background:#6fd6b5;border-radius:.3cqw}
+.sl .pk{color:#6fd6b5;font-size:1.45cqw;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin:1.5cqw 0 0}
+.sl .pcv h1{font-size:5.6cqw;margin:1.4cqw 0 1.2cqw;letter-spacing:-.03em;line-height:1.02;color:#fff;max-width:80cqw}
+.sl .pcs{font-size:1.65cqw;color:#c7d5da;margin:0;max-width:80cqw}
+.sl .pcvt{flex:1;position:relative}
+.sl .pcvk{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4cqw;position:relative}
+.sl .pcvk .ptl{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:1.5cqw 1.6cqw}.sl .pcvk .ptl span,.sl .pcvk .ptl b small{color:#b3c3c9}.sl .pcvk .ptl b{color:#fff;font-size:2.8cqw}.sl .pcvk .ptl.spos b{color:#6fd6b5}.sl .pcvk .ptl.sneg b{color:#ff9a90}
+.sl .pcf{margin:2.4cqw 0 0;font-size:1.2cqw;color:#9fb3ba;position:relative}
 /* ===== Отклик на нажатие и мобильная раскладка ===== */
 button,.btn,.pb,.gbf,.gbd,label.btn,select,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button,.btn,.pb,.gbf,label.btn{transition:transform .09s ease,background-color .15s,box-shadow .15s,filter .15s,color .15s}
@@ -1292,7 +1360,7 @@ function pageHead() {
   const Y = years(), t = tabOf(ui.step);
   return `<section class="ph"><button type="button" class="pt" data-act="projMenu" aria-label="Выбрать проект"><h1>${esc(P.name)}</h1>${ico('chev', 22)}</button>
     <p class="meta"><span>${ico('pin', 17)}${esc(regionLine())}</span><i></i><span>${ico('cal', 17)}${Y[0]}–${Y[Y.length - 1]} гг.</span></p>
-    <div class="pa"><button type="button" class="pb ${t === 'input' ? 'cur' : ''}" data-step="obj">${ico('sliders', 18)}Исходные данные</button><button type="button" class="pb gr ${t === 'wells' ? 'cur' : ''}" data-step="wells">${ico('rig', 18)}План бурения</button><button type="button" class="pb sq" id="bPrint2" aria-label="Напечатать отчёт" title="Напечатать отчёт">${ico('print', 18)}</button><button type="button" class="pb sq" id="bXlsx2" aria-label="Выгрузить в Excel" title="Выгрузить в Excel">${ico('down', 20)}</button><button type="button" class="pb sq un" data-act="undo" aria-label="Отменить" title="Отменить (Ctrl+Z)" ${undoStack.length ? '' : 'disabled'}>${ico('undo', 20)}</button></div></section>`;
+    <div class="pa"><button type="button" class="pb ${t === 'input' ? 'cur' : ''}" data-step="obj">${ico('sliders', 18)}Исходные данные</button><button type="button" class="pb gr ${t === 'wells' ? 'cur' : ''}" data-step="wells">${ico('rig', 18)}План бурения</button><button type="button" class="pb sq" id="bPrint2" aria-label="Печать и презентация" title="Печать и презентация">${ico('print', 18)}</button><button type="button" class="pb sq" id="bXlsx2" aria-label="Полный расчёт в Excel" title="Полный расчёт в Excel">${ico('down', 20)}</button><button type="button" class="pb sq un" data-act="undo" aria-label="Отменить" title="Отменить (Ctrl+Z)" ${undoStack.length ? '' : 'disabled'}>${ico('undo', 20)}</button></div></section>`;
 }
 function renderAll() {
   compute(); if (!validScope(ui.scope)) ui.scope = 'all';
@@ -1501,6 +1569,14 @@ function checkCard(s) {
   ${c.info.length ? `<p class="cinfo">Для ориентира: ${c.info.join('; ')}.</p>` : ''}</div>`;
 }
 
+function reportsCard(s) {
+  const it = (id, ic, t, d, cls) => `<button type="button" id="${id}" class="${cls || ''}">${ico(ic, 22)}<span><b>${t}</b><small>${d}</small></span></button>`;
+  return `<section class="card rep"><div class="ch"><div><b>Отчёты, печать и презентация</b><small>${s === 'all' ? 'По всему участку' : 'Для: ' + esc(rptScopeName(s))} · всё формируется на этом устройстве, в интернет ничего не отправляется</small></div></div>
+  <div class="repg">${it('bPres', 'chart', 'Презентация для руководства', 'Слайды: ключевые показатели, добыча и обводнённость, фонд, экономика, капвложения. Печать или PDF', 'pri')}
+  ${it('bBrief', 'print', 'Краткий отчёт', 'Нефть, жидкость, скважины, газ, НИЗ и ТИЗ по годам и график')}
+  ${it('bPrint3', 'print', 'Полный отчёт', 'Все графики, таблица по годам и экономика')}
+  ${it('bXlsx3', 'save', 'Полный расчёт в Excel', 'Все формы по участку, месторождениям и пластам, запасы, графики — готово к печати')}</div></section>`;
+}
 function viewResult() {
   const s = ui.scope, r = prodOf(s), ec = econOf(s), Y = r.year, N = Y.length;
   let pk = 0; r.oil.forEach((v, i) => { if (v > r.oil[pk]) pk = i; });
@@ -1517,7 +1593,7 @@ function viewResult() {
     ${kcard('target', 'o', 'Безубыточная цена', be === null ? '–' : fmtS(be), be === null ? '' : '$/барр', 'Urals, при которой ЧДД = 0')}
   </div>
   ${checkCard(s)}
-  <div class="outbar"><button type="button" class="btn" id="bXlsx3">${ico('save', 18)}Сохранить в Excel</button><button type="button" class="btn" id="bPrint3">${ico('print', 18)}Напечатать</button><span class="mute">Файл сохраняется на этот компьютер или телефон, в интернет ничего не отправляется</span></div>
+  ${reportsCard(s)}
   ${dynCard(s)}
   ${balanceCard(r)}
   ${yearsCard(s)}
@@ -2207,16 +2283,19 @@ document.addEventListener('click', e => {
   switch (b.id) {
     case 'bUndo': case 'toastU': undo(); $('#toast').classList.remove('on'); return;
     case 'bProj': menu(); return;
-    case 'bXlsx2': exportXlsx(); return;
     case 'bNew': P = blankProject(); undoStack = []; ui.scope = 'all'; ui.step = 'obj'; persist(); renderAll(); menu(false); return;
     case 'bExample': P = exampleProject(); undoStack = []; ui.scope = 'all'; ui.step = 'result'; persist(); renderAll(); menu(false); return;
     case 'bCopy': { const p = clone(P); p.id = uid(); p.name = P.name + ' (копия)'; P = p; persist(); renderAll(); toast('Создана копия проекта'); return; }
     case 'bDelProj': { if (!confirmBtn(b)) return; const pid = P.id; delete store.projects[pid]; if (dbReady) db.doc('data/users/' + dbUid + '/' + pid).delete().catch(() => {});
       const rest = Object.values(store.projects).sort((a, b) => b.updatedAt - a.updatedAt); P = rest[0] ? normalize(rest[0]) : exampleProject(); undoStack = []; ui.scope = 'all'; persist(); renderAll(); toast('Проект удалён'); return; }
     case 'bJson': saveFile(P.name + '.json', JSON.stringify(P, null, 1)); return;
-    case 'bXlsx': exportXlsx(); return;
-    case 'bPrint': case 'bPrint2': case 'bPrint3': menu(false); printReport(); return;
-    case 'bXlsx3': exportXlsx(); return;
+    case 'bXlsx': case 'bXlsx2': case 'bXlsx3': dlgClose(); menu(false); exportXlsx(); return;
+    case 'bPrint': case 'bPrint2': menu(false); printChoice(); return;
+    case 'bPrint3': case 'bPrintFull': dlgClose(); printReport(); return;
+    case 'bBrief': dlgClose(); printBrief(); return;
+    case 'bPres': dlgClose(); menu(false); showPres(); return;
+    case 'bPresPrint': printPres(); return;
+    case 'bPresClose': closePres(); return;
     case 'bInstall': case 'bInstall2': menu(false); installApp(); return;
     case 'bShare': case 'bShare2': menu(false); shareApp(); return;
   }
@@ -2230,6 +2309,7 @@ const inApp = /Telegram|WhatsApp|Instagram|FBAN|FBAV|VKClient|YaBrowser\/.*Mobil
 let installEv = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; });
 window.addEventListener('appinstalled', () => { installEv = null; toast('Приложение установлено'); });
+function dlgClose() { const d = $('#dlg'); if (d && d.open) { if (d.close) d.close(); else d.removeAttribute('open'); } }
 function dlg(title, html, copy) {
   const d = $('#dlg'); $('#dlgT').textContent = title; $('#dlgB').innerHTML = html; $('#dlgCopy').hidden = !copy;
   if (d.showModal) d.showModal(); else d.setAttribute('open', '');
@@ -2270,114 +2350,162 @@ async function saveFile(name, data) {
   try { const blob = data instanceof Blob ? data : new Blob([data], { type: 'application/octet-stream' }); const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = safe; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast('Файл сохранён в «Загрузки»'); }
   catch (e) { toast('Сохранение файла недоступно в этом окне'); }
 }
+// ================= Отчёты: полный расчёт в Excel, краткий и полный отчёт, презентация =================
+const xlCol = i => { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+const xlQ = n => "'" + String(n).replace(/'/g, "''") + "'";
+const rptScope = () => (ui.scope && validScope(ui.scope) ? ui.scope : 'all');
+const rptScopeName = s => s === 'all' ? 'весь участок' : scopeName(s);
+
 function exportXlsx() {
   if (!window.XLSX) { toast('Модуль Excel не загрузился'); return; }
-  compute(); const Y = years(), wb = XLSX.utils.book_new(), used = new Set();
-  const sn = s => { let n = String(s).replace(/[\[\]:*?\/\\]/g, ' ').slice(0, 28).trim() || 'Лист'; let m = n, i = 2; while (used.has(m)) m = n.slice(0, 25) + ' ' + i++; used.add(m); return m; };
-  const credit = ['Разработано Кикаев М.А. · Прогноз добычи нефти и газа · ' + new Date().toLocaleDateString('ru-RU')];
-  const block = (rows, r) => rows.map((x, j) => [j + 1, x[1].trim(), x[2], ...(r[x[0]] || []).map(v => +(+v).toFixed(Math.max(x[3], 2)))]);
-  const add = (aoa, nm, wide) => { const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = wide ? [{ wch: 46 }, { wch: 18 }, { wch: 60 }] : [{ wch: 4 }, { wch: 46 }, { wch: 9 }, ...Y.map(() => ({ wch: 10 }))]; XLSX.utils.book_append_sheet(wb, ws, sn(nm)); };
-  const nChart = addChartsSheet(wb, 'Прогноз добычи и экономика — ' + P.name + ' (весь участок)', credit); used.add('Графики');
-  // сводка
-  const scs = [{ s: 'all', n: P.name + ' — итого' }, ...P.fields.flatMap(f => [{ s: 'f:' + f.id, n: f.name }, ...f.layers.map(L => ({ s: 'l:' + L.id, n: '  ' + f.name + ' · ' + L.name }))])];
-  const sv = [credit, [], ['Объект', 'Нефть, тыс. т', 'Газ, млн м³', 'Новых скважин', 'НИЗ, тыс. т', 'Отбор НИЗ на конец, %', 'Капвложения, млн руб', 'ЧДД, млн руб', 'ВНД, %', 'Окупаемость, лет', 'ИД']];
-  scs.forEach(x => { const r = prodOf(x.s), ec = econOf(x.s); sv.push([x.n, +sum(r.oil).toFixed(1), +sum(r.gas).toFixed(2), sum(r.newW), +r.reserves.niz.toFixed(0), +r.otbor[Y.length - 1].toFixed(1), +ec.totCapex.toFixed(1), +ec.npv.toFixed(1), ec.irr === null ? '' : +(ec.irr * 100).toFixed(1), ec.payback ? +ec.payback.years.toFixed(1) : 'не окупается', +ec.pi.toFixed(2)]); });
-  const ws0 = XLSX.utils.aoa_to_sheet(sv); ws0['!cols'] = [{ wch: 44 }, ...Array(10).fill({ wch: 14 })]; XLSX.utils.book_append_sheet(wb, ws0, sn('Сводка'));
-  const form = (title, s) => [credit, [title], [], ['№', 'Показатель', 'ед.изм', ...Y], ...block(E.ROWS, prodOf(s)), [], ['', 'ЭКОНОМИКА', 'млн руб', ...Y], ...block(E.EROWS, econOf(s))];
-  add(form('Прогноз добычи и экономика — ' + P.name + ' в целом', 'all'), 'Всего');
+  compute(); const Y = years(), N = Y.length, wb = XLSX.utils.book_new(), used = new Set(), meta = [], names = [];
+  const sn = s => { let n = String(s).replace(/[\[\]:*?\/\\']/g, ' ').replace(/\s+/g, ' ').slice(0, 30).trim() || 'Лист'; let m = n, i = 2; while (used.has(m.toLowerCase())) m = n.slice(0, 27) + ' ' + i++; used.add(m.toLowerCase()); return m; };
+  const date = new Date().toLocaleDateString('ru-RU'), credit = ['Разработано Кикаев М.А. · Прогноз добычи нефти и газа · ' + date];
+  const r2 = v => +(+v || 0).toFixed(3);
+  const push = (aoa, name, m) => { const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = m.cols; const nr = Math.max(aoa.length, m.charts ? (m.chartRow || 1) + Math.ceil(m.charts.length / 2) * 21 + 2 : 0); ws['!rows'] = Array.from({ length: nr }, () => ({ hpt: 15 })); if (nr > aoa.length) XLSX.utils.sheet_add_aoa(ws, [['']], { origin: nr - 1 }); const nm = sn(name); XLSX.utils.book_append_sheet(wb, ws, nm); meta.push(Object.assign({ name: nm }, m)); return nm; };
+  const fcols = [{ wch: 5 }, { wch: 44 }, { wch: 9 }, ...Y.map(() => ({ wch: 9 }))];
+  const R0 = 5; // первая строка данных формы (1-based): 1 заголовок, 2 подпись, 3 пусто, 4 шапка
+  // ---- форма «Прогноз добычи» + экономика + графики ----
+  function formSheet(title, s, name, extra) {
+    const r = prodOf(s), ec = econOf(s);
+    const aoa = [[title], credit, [], ['№', 'Показатели', 'ед.изм', ...Y]];
+    E.ROWS.forEach((x, j) => aoa.push([j + 1, x[1].trim(), x[2], ...(r[x[0]] || []).map(r2)]));
+    const eHead = aoa.length + 2; aoa.push([], ['', 'ЭКОНОМИЧЕСКАЯ ОЦЕНКА', 'ед.изм', ...Y]);
+    E.EROWS.forEach((x, j) => aoa.push([j + 1, x[1].trim(), x[2], ...(ec[x[0]] || []).map(r2)]));
+    aoa.push([], ['', 'Капитальные вложения за период, млн руб', '', r2(ec.totCapex)], ['', 'ЧДД (' + (P.econ.discountRate ?? 15) + '%), млн руб', '', r2(ec.npv)], ['', 'ВНД, %', '', ec.irr == null ? '—' : r2(ec.irr * 100)], ['', 'Индекс доходности', '', r2(ec.pi)], ['', 'Окупаемость, лет', '', ec.payback ? r2(ec.payback.years) : 'не окупается'], ['', 'Окупаемость с дисконтом, лет', '', ec.dpayback ? r2(ec.dpayback.years) : 'не окупается']);
+    if (extra) extra(aoa);
+    const last = aoa.length, ro = k => R0 + E.ROWS.findIndex(x => x[0] === k), re = k => eHead + 1 + E.EROWS.findIndex(x => x[0] === k);
+    const c0 = xlCol(3), c1 = xlCol(3 + N - 1);
+    const ser = (row, c) => ({ n: `${'@'}!$B$${row}`, v: `${'@'}!$${c0}$${row}:$${c1}$${row}`, c });
+    const cat = `@!$${c0}$4:$${c1}$4`;
+    const charts = [
+      { t: 'Добыча нефти, жидкости и обводнённость', y1: 'тыс. т', y2: '%', cat, g: [{ kind: 'line', s: [ser(ro('oil'), '3A8270'), ser(ro('liq'), '4A7FD6')] }, { kind: 'line', s: [ser(ro('wc'), 'D39A4A')] }] },
+      { t: 'Ввод новых скважин и действующий фонд', y1: 'скв.', same: 1, cat, g: [{ kind: 'bar', s: [ser(ro('newW'), '8467D6')] }, { kind: 'line', s: [ser(ro('active'), '1B2B33')] }] },
+      { t: 'Попутный нефтяной газ', y1: 'млн м³', cat, g: [{ kind: 'line', s: [ser(ro('gas'), '4A7FD6')] }] },
+      { t: 'Денежный поток', y1: 'млн руб', same: 1, cat, g: [{ kind: 'bar', s: [ser(re('cf'), '6FBFA3'), ser(re('capex'), 'E07A5F')] }, { kind: 'line', s: [ser(re('cumDCF'), '1B2B33')] }] }];
+    return push(aoa, name, { cols: fcols, form: true, breaks: [last + 1], chartRow: last + 3, charts });
+  }
+  // ---- сводка ----
+  const scs = [{ s: 'all', n: P.name + ' — итого' }, ...P.fields.flatMap(f => [{ s: 'f:' + f.id, n: f.name }, ...(f.layers.length > 1 ? f.layers.map(L => ({ s: 'l:' + L.id, n: '   ' + L.name })) : [])])];
+  const sv = [['Сводка по проекту «' + P.name + '»'], credit, [], ['Объект', 'Нефть, тыс. т', 'Жидкость, тыс. т', 'Газ, млн м³', 'Новых скважин', 'НИЗ, тыс. т', 'ТИЗ на конец, тыс. т', 'Отбор НИЗ на конец, %', 'Капвложения, млн руб', 'ЧДД, млн руб', 'ВНД, %', 'Окупаемость, лет', 'ИД']];
+  scs.forEach(x => { const r = prodOf(x.s), ec = econOf(x.s); sv.push([x.n, r2(sum(r.oil)), r2(sum(r.liq)), r2(sum(r.gas)), sum(r.newW), r2(r.reserves.niz), r2(r.tiz[N - 1]), r2(r.otbor[N - 1]), r2(ec.totCapex), r2(ec.npv), ec.irr === null ? '' : r2(ec.irr * 100), ec.payback ? r2(ec.payback.years) : 'не окупается', r2(ec.pi)]); });
+  push(sv, 'Сводка', { cols: [{ wch: 40 }, ...Array(12).fill({ wch: 13 })], fit: 1 });
+  // ---- формы ----
+  formSheet('Прогноз добычи нефти и газа — ' + P.name + ' (всего по участку)', 'all', 'Всего');
+  const lbl = (L) => { const fm = fmById(L.fm); return fm ? fm.name : 'ручной ввод'; };
+  const inputs = (L) => aoa => {
+    const r0 = R.layers[L.id].reserves;
+    aoa.push([], ['', 'ИСХОДНЫЕ ДАННЫЕ ПЛАСТА «' + L.name + '»'], ['', 'Регион', regionById(L.region).name], ['', 'Пласт (тип)', lbl(L)],
+      ['', 'НГЗ, тыс. т', r2(r0.ngz)], ['', 'НИЗ, тыс. т', r2(r0.niz)], ['', 'ТИЗ на начало, тыс. т', r2(r0.tiz)],
+      ['', 'Плотность нефти, г/см³', L.coef.rhoOil], ['', 'Объёмный коэф. Bo', L.coef.bo], ['', 'Плотность воды, г/см³', L.coef.rhoWater], ['', 'Коэф. эксплуатации', L.coef.kExpl], ['', 'Предельная обводнённость, %', L.coef.wcLimit]);
+    if (L.history.enabled) aoa.push(['', 'Действующий фонд на начало, шт', L.history.activeFund], ['', 'Дебит нефти, т/сут', L.history.qOil], ['', 'Обводнённость, %', L.history.wc]);
+    aoa.push([], ['', 'ПРОГРАММА ПО ГОДАМ (ввод)', '', ...Y]);
+    FULL.filter(x => x.length > 1).forEach(x => aoa.push(['', x[1], x[2], ...L.series[x[0]].map(v => v === '' || v == null ? '' : +v)]));
+  };
   P.fields.forEach(f => {
-    add(form('Прогноз добычи и экономика — ' + f.name + ' (' + regionById(f.region).name + ')', 'f:' + f.id), f.name);
-    f.layers.forEach(L => {
-      const a = form('Прогноз добычи — ' + f.name + ', ' + L.name, 'l:' + L.id), r0 = R.layers[L.id].reserves, fm = fmById(L.fm);
-      a.push([], ['', 'ИСХОДНЫЕ ДАННЫЕ'], ['', 'Регион', regionById(L.region).name], ['', 'Пласт (тип)', fm ? fm.name : 'ручной ввод'],
-        ['', 'НГЗ, тыс. т', +r0.ngz.toFixed(1)], ['', 'НИЗ, тыс. т', +r0.niz.toFixed(1)], ['', 'ТИЗ на начало, тыс. т', +r0.tiz.toFixed(1)],
-        ['', 'Плотность нефти, г/см³', L.coef.rhoOil], ['', 'Объёмный коэф. Bo', L.coef.bo], ['', 'Плотность воды, г/см³', L.coef.rhoWater], ['', 'Коэф. эксплуатации', L.coef.kExpl]);
-      if (L.history.enabled) a.push(['', 'Действующий фонд на начало, шт', L.history.activeFund], ['', 'Дебит нефти, т/сут', L.history.qOil], ['', 'Обводнённость, %', L.history.wc]);
-      a.push([], ['', 'ПРОГРАММА ПО ГОДАМ', '', ...Y]);
-      FULL.filter(x => x.length > 1).forEach(x => a.push(['', x[1], x[2], ...L.series[x[0]]]));
-      add(a, f.name.replace(/месторождение\s*/i, 'М.') + ' · ' + L.name);
-    });
+    const one = f.layers.length === 1;
+    formSheet('Прогноз добычи нефти и газа — ' + f.name + (one ? ', ' + f.layers[0].name : '') + ' (' + regionById(f.region).name + ')', 'f:' + f.id, f.name, one ? inputs(f.layers[0]) : null);
+    if (!one) f.layers.forEach(L => formSheet('Прогноз добычи — ' + f.name + ', ' + L.name, 'l:' + L.id, f.name.replace(/месторождение\s*/i, 'М.') + ' · ' + L.name, inputs(L)));
   });
-  const lbl = { urals: 'Цена Urals, $/барр', fx: 'Курс, руб/$', bblPerTon: 'Баррелей в тонне', discount: 'Скидка и транспорт до рынка, руб/т', priceIndex: 'Рост цен, %/год', ndpiMode: 'Режим НДПИ', ndpiAdd: 'Прочие надбавки к НДПИ, руб/т', ndpiK: 'К для НДПИ', ndpiFixed: 'Фиксированный НДПИ, руб/т', ndpiLg: 'Понижающий коэф. НДПИ', gasPrice: 'Цена ПНГ, руб/тыс. м³', drillCost: 'Бурение ННС и нагнетательных, тыс. руб/м', drillCostGS: 'Бурение ГС, тыс. руб/м', padCost: 'Кустовая площадка, млн руб/куст', explorCost: 'Разведочное бурение, тыс. руб/м', arrCost: 'Обустройство, млн руб/скв', ppdCost: 'Перевод в ППД, млн руб/скв', abandonCost: 'Ликвидация, млн руб/скв', opexLiq: 'Подъём жидкости, руб/т', opexOil: 'Подготовка нефти, руб/т', opexWell: 'Обслуживание скважины, млн руб/год', opexInj: 'Закачка, руб/м³', opexAdmin: 'Общепромысловые, млн руб/год', transport: 'Транспорт по трубе, руб/т', truckKm: 'Автовывоз, км', truckTariff: 'Тариф автовывоза, руб/т·км', deprYears: 'Амортизация, лет', propTax: 'Налог на имущество, %', profitTax: 'Налог на прибыль, %', discountRate: 'Ставка дисконтирования, %', discountShift: 'Сдвиг дисконтирования, лет', costIndex: 'Рост затрат, %/год', cutoff: 'Экономический предел' };
-  add([credit, ['Падение дебита жидкости и рост обводнённости переходящих скважин — ' + (P.profile.on ? 'единый профиль проекта' : 'типовые профили пластов')], [], ['', 'Год работы', '', ...P.profile.kLiq.map((_, j) => j + 1)], ['', 'Коэф. дебита жидкости', '% к пред. году', ...P.profile.kLiq], ['', 'Прирост обводнённости', 'п.п. в год', ...P.profile.dWc],
-    [], ['', 'КУСТЫ И СЕЙСМОРАЗВЕДКА 3Д', '', ...Y], ...P.fields.flatMap(f => [['', f.name + ': новые кусты', 'шт', ...f.pads.map(num)], ['', f.name + ': сейсмика 3Д', 'км²', ...f.seis.map(num)], ['', f.name + ': стоимость сейсмики (' + num(f.seisRate) + ' млн руб/км²)', 'млн руб', ...f.seis.map(v => +(num(v) * num(f.seisRate)).toFixed(1))]])], 'Профиль, кусты, сейсмика');
-  add([credit, [], ['Параметр', 'Значение'], ...Object.keys(P.econ).map(k => [lbl[k] || k, P.econ[k] === undefined ? '' : String(P.econ[k])]), [], ['Источники'], ...SOURCES.map(s => [s[0], '', s[1]])], 'Исходные экономики', true);
+  // ---- запасы ----
+  const za = [['Подсчётные параметры и запасы нефти'], credit, [], ['Пласт', 'Месторождение', 'Площадь нефтеносности, тыс. м²', 'Ср. нефтенасыщ. толщина, м', 'Объём нефтенасыщ. пород, тыс. м³', 'Пористость, д.ед.', 'Нефтенасыщенность, д.ед.', 'Пересчётный коэф., д.ед.', 'Плотность нефти, г/см³', 'НГЗ, тыс. т', 'КИН, д.ед.', 'НИЗ, тыс. т', 'Добыто до начала прогноза, тыс. т', 'ТИЗ на начало, тыс. т', 'Добыча за период, тыс. т', 'ТИЗ на конец, тыс. т', 'Отбор НИЗ на конец, %']];
+  allLayers().forEach(({ f, L }) => {
+    const q = R.layers[L.id], rs = q.reserves, v = L.reserves.mode === 'volumetric' ? L.reserves : null;
+    za.push([L.name + ' (' + lbl(L) + ')', f.name, v ? +v.area : '', v ? +v.h : '', v ? r2(v.area * v.h) : '', v ? +v.poro : '', v ? +v.so : '', v ? +v.theta : '', v ? +v.rho : '', r2(rs.ngz), rs.ngz ? r2(rs.niz / rs.ngz) : '', r2(rs.niz), r2(rs.cum0 || 0), r2(rs.tiz), r2(sum(q.oil)), r2(q.tiz[N - 1]), r2(q.otbor[N - 1])]);
+  });
+  const ra = R.all.reserves; za.push(['Итого', '', '', '', '', '', '', '', '', r2(ra.ngz), ra.ngz ? r2(ra.niz / ra.ngz) : '', r2(ra.niz), r2(ra.cum0 || 0), r2(ra.tiz), r2(sum(R.all.oil)), r2(R.all.tiz[N - 1]), r2(R.all.otbor[N - 1])]);
+  push(za, 'Запасы', { cols: [{ wch: 34 }, { wch: 22 }, ...Array(15).fill({ wch: 13 })], fit: 1 });
+  // ---- графики по участку ----
+  const rows = xlChartData('all'), ga = [['Графики — ' + P.name + ' (весь участок)'], credit];
+  while (ga.length < XL_HEAD_ROW - 1) ga.push([]);
+  ga.push(XL_COLS.map(c => c[1] + (c[2] ? ', ' + c[2] : '')), ...rows);
+  const gcat = `@!$A$${XL_HEAD_ROW + 1}:$A$${XL_HEAD_ROW + N}`, gs = (ci, c) => ({ n: `@!$${xlCol(ci)}$${XL_HEAD_ROW}`, v: `@!$${xlCol(ci)}$${XL_HEAD_ROW + 1}:$${xlCol(ci)}$${XL_HEAD_ROW + N}`, c });
+  push(ga, 'Графики', { cols: XL_COLS.map((c, i) => ({ wch: i ? Math.max(14, (c[1] + c[2]).length + 3) : 8 })), fit: 1, breaks: [XL_HEAD_ROW - 2], chartRow: 2, grid: 1, charts: [
+    { t: 'Добыча нефти и жидкости, обводнённость', y1: 'тыс. т', y2: '%', cat: gcat, g: [{ kind: 'line', s: [gs(1, '3A8270'), gs(2, '4A7FD6')] }, { kind: 'line', s: [gs(4, 'D39A4A')] }] },
+    { t: 'Ввод новых скважин и действующий фонд', y1: 'скв.', same: 1, cat: gcat, g: [{ kind: 'bar', s: [gs(5, '8467D6')] }, { kind: 'line', s: [gs(6, '1B2B33')] }] },
+    { t: 'Попутный газ', y1: 'млн м³', cat: gcat, g: [{ kind: 'line', s: [gs(3, '4A7FD6')] }] },
+    { t: 'Денежный поток', y1: 'млн руб', same: 1, cat: gcat, g: [{ kind: 'bar', s: [gs(8, '6FBFA3'), gs(7, 'E07A5F')] }, { kind: 'line', s: [gs(9, '1B2B33')] }] }] });
+  // ---- профиль, кусты, исходные экономики ----
+  const elbl = { urals: 'Цена Urals, $/барр', fx: 'Курс, руб/$', bblPerTon: 'Баррелей в тонне', discount: 'Скидка и транспорт до рынка, руб/т', priceIndex: 'Рост цен, %/год', ndpiMode: 'Режим НДПИ', ndpiAdd: 'Прочие надбавки к НДПИ, руб/т', ndpiFixed: 'Фиксированный НДПИ, руб/т', ndpiLg: 'Понижающий коэф. НДПИ', gasPrice: 'Цена ПНГ, руб/тыс. м³', drillCost: 'Бурение ННС и нагнетательных, тыс. руб/м', drillCostGS: 'Бурение ГС, тыс. руб/м', padCost: 'Кустовая площадка, млн руб/куст', explorCost: 'Разведочное бурение, тыс. руб/м', arrCost: 'Обустройство, млн руб/скв', ppdCost: 'Перевод в ППД, млн руб/скв', abandonCost: 'Ликвидация, млн руб/скв', opexLiq: 'Подъём жидкости, руб/т', opexOil: 'Подготовка нефти, руб/т', opexWell: 'Обслуживание скважины, млн руб/год', opexInj: 'Закачка, руб/м³', opexAdmin: 'Общепромысловые, млн руб/год', transport: 'Транспорт по трубе, руб/т', truckKm: 'Автовывоз, км', truckTariff: 'Тариф автовывоза, руб/т·км', deprYears: 'Амортизация, лет', propTax: 'Налог на имущество, %', profitTax: 'Налог на прибыль, %', discountRate: 'Ставка дисконтирования, %', discountShift: 'Сдвиг дисконтирования, лет', costIndex: 'Рост затрат, %/год', cutoff: 'Экономический предел' };
+  push([['Профиль падения дебита и роста обводнённости — ' + (P.profile.on ? 'единый профиль проекта' : 'типовые профили пластов')], credit, [], ['', 'Год работы', '', ...P.profile.kLiq.map((_, j) => j + 1)], ['', 'Коэф. дебита жидкости', '% к пред. году', ...P.profile.kLiq], ['', 'Прирост обводнённости', 'п.п. в год', ...P.profile.dWc],
+    [], ['', 'КУСТЫ И СЕЙСМОРАЗВЕДКА 3Д', '', ...Y], ...P.fields.flatMap(f => [['', f.name + ': новые кусты', 'шт', ...f.pads.map(num)], ['', f.name + ': сейсмика 3Д', 'км²', ...f.seis.map(num)], ['', f.name + ': стоимость сейсмики (' + num(f.seisRate) + ' млн руб/км²)', 'млн руб', ...f.seis.map(v => +(num(v) * num(f.seisRate)).toFixed(1))]])], 'Профиль, кусты, сейсмика', { cols: fcols, fit: 1 });
+  push([['Исходные данные экономики'], credit, [], ['Параметр', 'Значение'], ...Object.keys(P.econ).filter(k => k !== 'ndpiK' && k !== 'ndpiKc').map(k => [elbl[k] || k, P.econ[k] === undefined ? '' : (isFinite(+P.econ[k]) && P.econ[k] !== '' && typeof P.econ[k] !== 'boolean' ? +P.econ[k] : String(P.econ[k]))]), [], ['Режим расчёта добычи', P.calcMode === 'excel' ? 'как в исходной форме Excel' : 'точный расчёт'], [], ['Источники'], ...SOURCES.map(s => [s[0], s[1]])], 'Исходные экономики', { cols: [{ wch: 46 }, { wch: 60 }], fit: 1 });
+  // печатные заголовки форм: столбцы A:C и строка шапки повторяются на каждом листе
+  wb.Workbook = { Names: meta.map((m, i) => m.form ? { Name: '_xlnm.Print_Titles', Sheet: i, Ref: `${xlQ(m.name)}!$A:$C,${xlQ(m.name)}!$4:$4` } : null).filter(Boolean) };
   let out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-  try { out = xlPostProcess(new Uint8Array(out), nChart, wb.SheetNames.length); } catch (e) { console.warn('charts', e); }
-  saveFile('Прогноз добычи ' + P.name + '.xlsx', new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  try { out = xlPostProcess(new Uint8Array(out), meta); } catch (e) { console.warn('charts', e); }
+  saveFile('Прогноз добычи ' + P.name + ' полный расчёт.xlsx', new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
 }
 
-// ---------- Excel: лист «Графики» с настоящими диаграммами Excel и настройкой печати ----------
+// ---------- Excel: диаграммы и настройка печати на любых листах ----------
 const XL_COLS = [['year', 'Год', ''], ['oil', 'Нефть', 'тыс. т'], ['liq', 'Жидкость', 'тыс. т'], ['gas', 'Попутный газ', 'млн м³'], ['wc', 'Обводнённость', '%'],
   ['newW', 'Ввод скважин', 'шт'], ['active', 'Действующий фонд', 'шт'], ['capex', 'Капвложения', 'млн руб'], ['cf', 'ЧДП', 'млн руб'], ['cumNpv', 'Накопленный ЧДД', 'млн руб']];
-const XL_HEAD_ROW = 38; // строка заголовка таблицы (1-based): графики на первой странице, таблица — на второй
+const XL_HEAD_ROW = 38;
 function xlChartData(scope) {
   const r = prodOf(scope), ec = econOf(scope), Y = r.year; let acc = 0;
   const cumNpv = Y.map((_, i) => (acc += (ec.dcf ? ec.dcf[i] : 0) || 0));
   return Y.map((y, i) => XL_COLS.map(([k]) => k === 'year' ? y : k === 'cumNpv' ? +cumNpv[i].toFixed(1) : ['capex', 'cf'].includes(k) ? +((ec[k] || [])[i] || 0).toFixed(1) : +(+((r[k] || [])[i] || 0)).toFixed(k === 'gas' ? 2 : 1)));
 }
-function addChartsSheet(wb, title, credit) {
-  const rows = xlChartData('all'), aoa = [[title], credit];
-  while (aoa.length < XL_HEAD_ROW - 1) aoa.push([]);
-  aoa.push(XL_COLS.map(c => c[1] + (c[2] ? ', ' + c[2] : '')), ...rows);
-  const ws = XLSX.utils.aoa_to_sheet(aoa);
-  ws['!cols'] = XL_COLS.map((c, i) => ({ wch: i ? Math.max(14, (c[1] + c[2]).length + 3) : 8 }));
-  ws['!margins'] = { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.3, footer: 0.3 };
-  XLSX.utils.book_append_sheet(wb, ws, 'Графики');
-  return rows.length;
-}
 const xe = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const A_NS = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"';
 function xlRich(t, sz = 1200, b = 1) { return `<c:tx><c:rich><a:bodyPr ${A_NS}/><a:p ${A_NS}><a:pPr><a:defRPr sz="${sz}" b="${b}"/></a:pPr><a:r><a:rPr lang="ru-RU" sz="${sz}" b="${b}"/><a:t>${xe(t)}</a:t></a:r></a:p></c:rich></c:tx>`; }
-function xlChartXml(spec, n) {
-  const sh = "'Графики'", r0 = XL_HEAD_ROW + 1, r1 = XL_HEAD_ROW + n, colL = i => String.fromCharCode(65 + i);
-  const cat = `<c:cat><c:numRef><c:f>${sh}!$A$${r0}:$A$${r1}</c:f></c:numRef></c:cat>`;
+function xlChartXml(spec, sheet) {
+  const q = s => xe(s.replace(/@/g, xlQ(sheet)));
+  const cat = `<c:cat><c:numRef><c:f>${q(spec.cat)}</c:f></c:numRef></c:cat>`;
   let idx = 0;
-  const ser = (col, color, kind) => { const i = idx++, c = colL(col); const sp = kind === 'bar' ? `<c:spPr><a:solidFill ${A_NS}><a:srgbClr val="${color}"/></a:solidFill></c:spPr><c:invertIfNegative val="0"/>` : `<c:spPr><a:ln ${A_NS} w="28575" cap="rnd"><a:solidFill><a:srgbClr val="${color}"/></a:solidFill><a:round/></a:ln></c:spPr><c:marker><c:symbol val="none"/></c:marker>`;
-    return `<c:ser><c:idx val="${i}"/><c:order val="${i}"/><c:tx><c:strRef><c:f>${sh}!$${c}$${XL_HEAD_ROW}</c:f></c:strRef></c:tx>${sp}${cat}<c:val><c:numRef><c:f>${sh}!$${c}$${r0}:$${c}$${r1}</c:f></c:numRef></c:val>${kind === 'bar' ? '' : '<c:smooth val="0"/>'}</c:ser>`; };
-  const group = (g, ax) => g.kind === 'bar' ? `<c:barChart><c:barDir val="col"/><c:grouping val="clustered"/><c:varyColors val="0"/>${g.s.map(s => ser(s[0], s[1], 'bar')).join('')}<c:gapWidth val="60"/><c:axId val="10"/><c:axId val="${ax}"/></c:barChart>`
-    : `<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>${g.s.map(s => ser(s[0], s[1], 'line')).join('')}<c:marker val="1"/><c:axId val="10"/><c:axId val="${ax}"/></c:lineChart>`;
+  const ser = (s, kind) => { const i = idx++; const sp = kind === 'bar' ? `<c:spPr><a:solidFill ${A_NS}><a:srgbClr val="${s.c}"/></a:solidFill></c:spPr><c:invertIfNegative val="0"/>` : `<c:spPr><a:ln ${A_NS} w="28575" cap="rnd"><a:solidFill><a:srgbClr val="${s.c}"/></a:solidFill><a:round/></a:ln></c:spPr><c:marker><c:symbol val="none"/></c:marker>`;
+    return `<c:ser><c:idx val="${i}"/><c:order val="${i}"/><c:tx><c:strRef><c:f>${q(s.n)}</c:f></c:strRef></c:tx>${sp}${cat}<c:val><c:numRef><c:f>${q(s.v)}</c:f></c:numRef></c:val>${kind === 'bar' ? '' : '<c:smooth val="0"/>'}</c:ser>`; };
+  const group = (g, ax) => g.kind === 'bar' ? `<c:barChart><c:barDir val="col"/><c:grouping val="clustered"/><c:varyColors val="0"/>${g.s.map(s => ser(s, 'bar')).join('')}<c:gapWidth val="60"/><c:axId val="10"/><c:axId val="${ax}"/></c:barChart>`
+    : `<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>${g.s.map(s => ser(s, 'line')).join('')}<c:marker val="1"/><c:axId val="10"/><c:axId val="${ax}"/></c:lineChart>`;
   const valAx = (id, t, pos, cross) => `<c:valAx><c:axId val="${id}"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="${pos}"/>${id === 100 ? `<c:majorGridlines><c:spPr><a:ln ${A_NS} w="6350"><a:solidFill><a:srgbClr val="E3E7EA"/></a:solidFill></a:ln></c:spPr></c:majorGridlines>` : ''}${t ? `<c:title>${xlRich(t, 900, 0)}<c:overlay val="0"/></c:title>` : ''}<c:numFmt formatCode="# ##0" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:crossAx val="10"/><c:crosses val="${cross}"/><c:crossBetween val="between"/></c:valAx>`;
   const sec = spec.g.length > 1 && !spec.same;
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" ${A_NS} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><c:roundedCorners val="0"/><c:chart><c:title>${xlRich(spec.t)}<c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/><c:plotArea><c:layout/>${group(spec.g[0], 100)}${spec.g[1] ? group(spec.g[1], sec ? 200 : 100) : ''}<c:catAx><c:axId val="10"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:numFmt formatCode="0" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="low"/><c:crossAx val="100"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx>${valAx(100, spec.y1, 'l', 'autoZero')}${sec ? valAx(200, spec.y2, 'r', 'max') : ''}</c:plotArea><c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend><c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart><c:printSettings><c:headerFooter/><c:pageMargins b="0.75" l="0.7" r="0.7" t="0.75" header="0.3" footer="0.3"/><c:pageSetup orientation="landscape"/></c:printSettings></c:chartSpace>`;
 }
-const XL_CHARTS = [
-  { t: 'Добыча нефти и жидкости, обводнённость', y1: 'тыс. т', y2: '%', g: [{ kind: 'line', s: [[1, '3A8270'], [2, '4A7FD6']] }, { kind: 'line', s: [[4, 'D39A4A']] }], at: [0, 2] },
-  { t: 'Ввод новых скважин и действующий фонд', y1: 'скв.', y2: 'скв.', g: [{ kind: 'bar', s: [[5, '8467D6']] }, { kind: 'line', s: [[6, '1B2B33']] }], at: [5, 2] },
-  { t: 'Попутный газ', y1: 'млн м³', g: [{ kind: 'line', s: [[3, '4A7FD6']] }], at: [0, 19] },
-  { t: 'Денежный поток', y1: 'млн руб', same: 1, g: [{ kind: 'bar', s: [[8, '6FBFA3'], [7, 'E07A5F']] }, { kind: 'line', s: [[9, '1B2B33']] }], at: [5, 19] }];
-function xlPostProcess(u8, nRows, nSheets) {
+function xlPostProcess(u8, meta) {
   const CFB = XLSX.CFB, zip = CFB.read(u8, { type: 'array' });
   const fnd = p => CFB.find(zip, '/' + p) || CFB.find(zip, p);
   const get = p => { const f = fnd(p); return f ? new TextDecoder().decode(f.content) : null; };
   const put = (p, s) => { const f = fnd(p), data = new TextEncoder().encode(s); if (f) f.content = data; else CFB.utils.cfb_add(zip, p, data); };
-  // печать всех листов: альбомная ориентация, по ширине страницы
-  for (let i = 1; i <= nSheets; i++) {
-    const p = 'xl/worksheets/sheet' + i + '.xml'; let x = get(p); if (!x) continue;
+  const EMU = 9525, cw = c => Math.round((c && c.wch || 8.43) * 7 + 5); // ширина столбца в пикселях
+  let ct = get('[Content_Types].xml'), nChart = 0, nDraw = 0;
+  meta.forEach((m, si) => {
+    const p = 'xl/worksheets/sheet' + (si + 1) + '.xml'; let x = get(p); if (!x) return;
     x = x.replace(/<sheetPr\/>/, '');
-    if (/<sheetPr[ >]/.test(x)) x = x.replace(/<sheetPr([^>]*)>/, '<sheetPr$1><pageSetUpPr fitToPage="1"/>'); else x = x.replace(/(<worksheet[^>]*>)/, '$1<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>');
-    const ps = '<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>' + (i === 1 ? `<rowBreaks count="1" manualBreakCount="1"><brk id="${XL_HEAD_ROW - 2}" max="16383" man="1"/></rowBreaks><drawing r:id="rIdDr1"/>` : '');
-    if (/<pageMargins[^>]*\/>/.test(x)) x = x.replace(/(<pageMargins[^>]*\/>)/, '$1' + ps); else x = x.replace('</worksheet>', '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>' + ps + '</worksheet>');
-    if (i === 1 && !/xmlns:r=/.test(x)) x = x.replace(/<worksheet /, '<worksheet xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ');
+    const fitPr = m.form ? '' : '<pageSetUpPr fitToPage="1"/>';
+    if (fitPr) { if (/<sheetPr[ >]/.test(x)) x = x.replace(/<sheetPr([^>]*)>/, '<sheetPr$1>' + fitPr); else x = x.replace(/(<worksheet[^>]*>)/, '$1<sheetPr>' + fitPr + '</sheetPr>'); }
+    // формы — A4 альбомная, масштаб 65%, шапка и названия строк повторяются; остальные — по ширине страницы
+    let ps = m.form ? '<pageSetup paperSize="9" scale="60" orientation="landscape"/>' : '<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>';
+    ps += '<headerFooter><oddFooter>&amp;L' + xe(P.name) + '&amp;CРазработано Кикаев М.А.&amp;Rлист &amp;P из &amp;N</oddFooter></headerFooter>';
+    const br = (m.breaks || []).filter(b => b > 0);
+    if (br.length) ps += `<rowBreaks count="${br.length}" manualBreakCount="${br.length}">${br.map(b => `<brk id="${b}" max="16383" man="1"/>`).join('')}</rowBreaks>`;
+    if (m.charts && m.charts.length) ps += '<drawing r:id="rIdDr1"/>';
+    if (/<pageMargins[^>]*\/>/.test(x)) x = x.replace(/<pageMargins[^>]*\/>/, '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.6" header="0.3" footer="0.3"/>' + ps);
+    else x = x.replace('</worksheet>', '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.6" header="0.3" footer="0.3"/>' + ps + '</worksheet>');
+    if (m.charts && m.charts.length && !/xmlns:r=/.test(x)) x = x.replace(/<worksheet /, '<worksheet xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ');
     put(p, x);
-  }
-  const relP = 'xl/worksheets/_rels/sheet1.xml.rels', rel = '<Relationship Id="rIdDr1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/>';
-  const old = get(relP); put(relP, old ? old.replace('</Relationships>', rel + '</Relationships>') : `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rel}</Relationships>`);
-  const W = 13.2 * 360000, H = 8.2 * 360000;
-  put('xl/drawings/drawing1.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" ${A_NS}>${XL_CHARTS.map((c, i) => `<xdr:oneCellAnchor><xdr:from><xdr:col>${c.at[0]}</xdr:col><xdr:colOff>${c.at[0] ? 180000 : 0}</xdr:colOff><xdr:row>${c.at[1]}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext cx="${Math.round(W)}" cy="${Math.round(H)}"/><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="${i + 2}" name="Диаграмма ${i + 1}"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="rIdC${i + 1}"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:oneCellAnchor>`).join('')}</xdr:wsDr>`);
-  put('xl/drawings/_rels/drawing1.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${XL_CHARTS.map((_, i) => `<Relationship Id="rIdC${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart" Target="../charts/chart${i + 1}.xml"/>`).join('')}</Relationships>`);
-  XL_CHARTS.forEach((c, i) => put(`xl/charts/chart${i + 1}.xml`, xlChartXml(c, nRows)));
-  let ct = get('[Content_Types].xml');
-  ct = ct.replace('</Types>', '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' + XL_CHARTS.map((_, i) => `<Override PartName="/xl/charts/chart${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>`).join('') + '</Types>');
+    if (!(m.charts && m.charts.length)) return;
+    const d = ++nDraw, relP = 'xl/worksheets/_rels/sheet' + (si + 1) + '.xml.rels', rel = `<Relationship Id="rIdDr1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing${d}.xml"/>`;
+    const old = get(relP); put(relP, old ? old.replace('</Relationships>', rel + '</Relationships>') : `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rel}</Relationships>`);
+    // раскладка: по две диаграммы в ряд, привязка к ячейкам (одинаково в Excel и LibreOffice)
+    const W = m.grid ? 680 : 570, H = m.grid ? 330 : 360, RH = 20, cols = m.cols || [];
+    const colAt = px => { let acc = 0, i = 0; while (acc + cw(cols[i]) <= px) { acc += cw(cols[i]); i++; } return { col: i, off: Math.round((px - acc) * EMU) }; };
+    const x0 = m.grid ? 0 : cw(cols[0]) + cw(cols[1]) + cw(cols[2]);
+    const anchors = m.charts.map((c, i) => { const px = x0 + (i % 2) * (W + 16), r0 = (m.chartRow || 1) - 1 + Math.floor(i / 2) * (Math.ceil(H / RH) + 1); return { a: colAt(px), b: colAt(px + W), r0, r1: r0 + Math.ceil(H / RH) }; });
+    const ids = m.charts.map(() => ++nChart);
+    put(`xl/drawings/drawing${d}.xml`, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" ${A_NS}>${m.charts.map((c, i) => `<xdr:twoCellAnchor editAs="oneCell"><xdr:from><xdr:col>${anchors[i].a.col}</xdr:col><xdr:colOff>${anchors[i].a.off}</xdr:colOff><xdr:row>${anchors[i].r0}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>${anchors[i].b.col}</xdr:col><xdr:colOff>${anchors[i].b.off}</xdr:colOff><xdr:row>${anchors[i].r1}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="${i + 2}" name="Диаграмма ${i + 1}"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="rIdC${i + 1}"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor>`).join('')}</xdr:wsDr>`);
+    put(`xl/drawings/_rels/drawing${d}.xml.rels`, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${ids.map((n, i) => `<Relationship Id="rIdC${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart" Target="../charts/chart${n}.xml"/>`).join('')}</Relationships>`);
+    m.charts.forEach((c, i) => put(`xl/charts/chart${ids[i]}.xml`, xlChartXml(c, m.name)));
+    ct = ct.replace('</Types>', `<Override PartName="/xl/drawings/drawing${d}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>` + ids.map(n => `<Override PartName="/xl/charts/chart${n}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>`).join('') + '</Types>');
+  });
   put('[Content_Types].xml', ct);
   return CFB.write(zip, { fileType: 'zip', type: 'array', compression: true });
 }
 
-// ---------- Печать отчёта ----------
-function svgChart(o) { // o: {title, x:[years], lines:[{v,c,n,ax}], bars:[{v,c,n}], y1, y2}
-  const W = 1000, H = 330, L = 64, Rr = o.y2 ? 64 : 24, T = 34, B = 58, pw = W - L - Rr, ph = H - T - B, N = o.x.length;
+// ---------- Печать ----------
+function svgChart(o) { // простой график для печатного отчёта
+  const W = 1000, H = o.H || 330, L = 64, Rr = o.y2 ? 64 : 24, T = 34, B = 58, pw = W - L - Rr, ph = H - T - B, N = o.x.length;
   const nice = m => { if (m <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(m))), f = m / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; };
   const left = [...(o.bars || []), ...(o.lines || []).filter(l => l.ax !== 2)], right = (o.lines || []).filter(l => l.ax === 2);
   const mn1 = Math.min(0, ...left.flatMap(s => s.v)), mx1 = nice(Math.max(1e-9, ...left.flatMap(s => s.v))), lo1 = mn1 < 0 ? -nice(-mn1) : 0;
@@ -2394,10 +2522,10 @@ function svgChart(o) { // o: {title, x:[years], lines:[{v,c,n,ax}], bars:[{v,c,n
   let lx = L; [...(o.bars || []).map(s => ({ ...s, b: 1 })), ...(o.lines || [])].forEach(s => { const t = s.n + (s.ax === 2 ? ' (правая ось)' : ''); g += `${s.b ? `<rect x="${lx}" y="${H - 18}" width="14" height="10" fill="${s.c}" rx="2"/>` : `<line x1="${lx}" x2="${lx + 16}" y1="${H - 13}" y2="${H - 13}" stroke="${s.c}" stroke-width="3"/>`}<text x="${lx + 22}" y="${H - 9}" font-size="12" fill="#1b2b33">${xe(t)}</text>`; lx += 30 + t.length * 6.6; });
   return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif">${g}</svg>`;
 }
+const prHead = (title, s, Y) => `<header class="prh"><div><h1>${esc(P.name)}</h1><p>${title} · ${esc(rptScopeName(s) || '')} · ${Y[0]}–${Y[Y.length - 1]} гг. · ${esc(regionLine())}</p></div><p class="prc">Разработано Кикаев М.А.<br>${new Date().toLocaleDateString('ru-RU')}</p></header>`;
 function buildPrint() {
   compute();
-  const s = ui.scope && validScope(ui.scope) ? ui.scope : 'all', r = prodOf(s), ec = econOf(s), Y = r.year, rows = xlChartData(s);
-  const scopeName = s === 'all' ? 'весь участок' : s.startsWith('f:') ? P.fields.find(f => 'f:' + f.id === s)?.name : (allLayers().find(x => 'l:' + x.L.id === s)?.L.name || '');
+  const s = rptScope(), r = prodOf(s), ec = econOf(s), Y = r.year, rows = xlChartData(s);
   const col = k => rows.map(rw => rw[XL_COLS.findIndex(c => c[0] === k)]);
   const kp = [['Нефть за период', fmtS(sum(r.oil), 1) + ' тыс. т'], ['Попутный газ', fmtS(sum(r.gas), 2) + ' млн м³'], ['Ввод скважин', fmt(sum(r.newW), 0) + ' скв.'], ['НИЗ / отбор на конец', fmtS(r.reserves.niz, 0) + ' тыс. т / ' + fmtS(r.otbor[Y.length - 1], 1) + '%'],
     ['Капвложения', fmtS(ec.totCapex, 0) + ' млн руб'], ['ЧДД (' + (P.econ.discountRate ?? 15) + '%)', fmtS(ec.npv, 0) + ' млн руб'], ['ВНД', ec.irr == null ? '—' : fmtS(ec.irr * 100, 1) + '%'], ['Окупаемость', ec.payback ? fmtS(ec.payback.years, 1) + ' лет' : '—']];
@@ -2406,7 +2534,7 @@ function buildPrint() {
     svgChart({ title: 'Ввод новых скважин и действующий фонд', x: Y, y1: 'скв.', y2: 'скв.', bars: [{ v: col('newW'), c: '#8467d6', n: 'Ввод скважин' }], lines: [{ v: col('active'), c: '#1b2b33', n: 'Действующий фонд', ax: 2 }] }),
     svgChart({ title: 'Попутный газ', x: Y, y1: 'млн м³', lines: [{ v: col('gas'), c: '#4a7fd6', n: 'Попутный газ, млн м³' }] }),
     svgChart({ title: 'Денежный поток', x: Y, y1: 'млн руб', bars: [{ v: col('cf'), c: '#6fbfa3', n: 'Чистый денежный поток' }, { v: col('capex').map(v => -v), c: '#e07a5f', n: 'Капвложения (−)' }], lines: [{ v: col('cumNpv'), c: '#1b2b33', n: 'Накопленный ЧДД' }] })];
-  return `<header class="prh"><div><h1>${esc(P.name)}</h1><p>Прогноз добычи нефти и газа · ${esc(scopeName || '')} · ${Y[0]}–${Y[Y.length - 1]} гг. · ${esc(regionLine())}</p></div><p class="prc">Разработано Кикаев М.А.<br>${new Date().toLocaleDateString('ru-RU')}</p></header>
+  return prHead('Прогноз добычи нефти и газа', s, Y) + `
   <table class="prk">${[0, 1].map(j => `<tr>${kp.slice(j * 4, j * 4 + 4).map(k => `<td><span>${k[0]}</span><b>${k[1]}</b></td>`).join('')}</tr>`).join('')}</table>
   <div class="prg">${ch.map(c => `<div class="prch">${c}</div>`).join('')}</div>
   <h2 class="prt">Прогноз по годам</h2>
@@ -2414,14 +2542,172 @@ function buildPrint() {
   <tfoot><tr><td>Итого</td>${XL_COLS.slice(1).map(c => `<td>${['oil', 'liq', 'gas', 'newW', 'capex', 'cf'].includes(c[0]) ? fmtS(sum(col(c[0])), c[0] === 'gas' ? 2 : c[0] === 'newW' ? 0 : 1) : ''}</td>`).join('')}</tr></tfoot></table>
   <p class="prf">Разработано Кикаев М.А. · Прогноз добычи нефти и газа · расчёт выполнен на устройстве пользователя</p>`;
 }
-function printReport() {
+// краткий отчёт: только добыча, скважины, газ и запасы по годам
+function buildBrief() {
+  compute();
+  const s = rptScope(), r = prodOf(s), Y = r.year, N = Y.length, inj = sum(r.injActive) > 0;
+  const allW = Y.map((_, i) => r.active[i] + r.injActive[i]);
+  const cols = [['Год', '', i => Y[i]], ['Добыча нефти', 'тыс. т', i => fmtS(r.oil[i], 1)], ['Добыча жидкости', 'тыс. т', i => fmtS(r.liq[i], 1)], ['Обводнён&shy;ность', '%', i => fmtS(r.wc[i], 1)], ['Ввод новых скважин', 'шт', i => fmtS(r.newW[i])], ['Добывающих скважин', 'шт, на конец года', i => fmtS(r.active[i])],
+    ...(inj ? [['Нагнета&shy;тельных скважин', 'шт, на конец года', i => fmtS(r.injActive[i])], ['Всего скважин', 'шт', i => fmtS(allW[i])]] : []),
+    ['Попутный газ', 'млн м³', i => fmtS(r.gas[i], 2)], ['НИЗ', 'тыс. т', () => fmtS(r.reserves.niz, 0)], ['ТИЗ на конец года', 'тыс. т', i => fmtS(Math.max(0, r.tiz[i]), 0)]];
+  const tot = ['Итого', fmtS(sum(r.oil), 1), fmtS(sum(r.liq), 1), '', fmtS(sum(r.newW)), '', ...(inj ? ['', ''] : []), fmtS(sum(r.gas), 2), '', ''];
+  const kp = [['Нефть за период', fmtS(sum(r.oil), 1) + ' тыс. т'], ['Жидкость за период', fmtS(sum(r.liq), 1) + ' тыс. т'], ['Попутный газ', fmtS(sum(r.gas), 2) + ' млн м³'], ['Новых скважин', fmtS(sum(r.newW)) + ' шт'],
+    ['НИЗ', fmtS(r.reserves.niz, 0) + ' тыс. т'], ['ТИЗ на начало', fmtS(r.reserves.tiz, 0) + ' тыс. т'], ['ТИЗ на конец', fmtS(Math.max(0, r.tiz[N - 1]), 0) + ' тыс. т'], ['Отбор НИЗ на конец', fmtS(r.otbor[N - 1], 1) + '%']];
+  const ch = svgChart({ title: 'Добыча нефти и жидкости, фонд скважин', x: Y, H: 260, y1: 'тыс. т', y2: 'скв.', bars: [{ v: r.oil, c: '#3a8270', n: 'Нефть, тыс. т' }], lines: [{ v: r.liq, c: '#4a7fd6', n: 'Жидкость, тыс. т' }, { v: inj ? allW : r.active, c: '#1b2b33', n: inj ? 'Всего скважин' : 'Добывающих скважин', ax: 2 }] });
+  return prHead('Краткий отчёт: добыча и запасы', s, Y) + `
+  <table class="prk">${[0, 1].map(j => `<tr>${kp.slice(j * 4, j * 4 + 4).map(k => `<td><span>${k[0]}</span><b>${k[1]}</b></td>`).join('')}</tr>`).join('')}</table>
+  <div class="prch">${ch}</div>
+  <table class="prtab brief"><thead><tr>${cols.map(c => `<th>${c[0]}${c[1] ? `<small>${c[1]}</small>` : ''}</th>`).join('')}</tr></thead><tbody>${Y.map((_, i) => `<tr>${cols.map(c => `<td>${c[2](i)}</td>`).join('')}</tr>`).join('')}</tbody>
+  <tfoot><tr>${tot.map(v => `<td>${v}</td>`).join('')}</tr></tfoot></table>
+  <p class="prf">Разработано Кикаев М.А. · Прогноз добычи нефти и газа · расчёт выполнен на устройстве пользователя</p>`;
+}
+function runPrint(html, mode) {
   let el = $('#printArea'); if (!el) { el = document.createElement('div'); el.id = 'printArea'; document.body.appendChild(el); }
-  el.innerHTML = buildPrint();
+  el.className = 'pm-' + mode; el.innerHTML = html;
+  let st = $('#pageRule'); if (!st) { st = document.createElement('style'); st.id = 'pageRule'; } document.body.appendChild(st);
+  st.textContent = `@media print{@page{size:A4 ${mode === 'brief' ? 'portrait' : 'landscape'};margin:${mode === 'pres' ? '0' : '10mm'}}}`;
   document.body.classList.add('printing');
   const done = () => { document.body.classList.remove('printing'); window.removeEventListener('afterprint', done); };
   window.addEventListener('afterprint', done);
-  setTimeout(() => { try { window.print(); } catch (e) { toast('Печать недоступна в этом окне — откройте приложение в браузере или сохраните в Excel'); done(); } }, 50);
+  setTimeout(() => { try { window.print(); } catch (e) { toast('Печать недоступна в этом окне — откройте приложение в браузере или сохраните в Excel'); done(); } }, 80);
 }
+function printReport() { runPrint(buildPrint(), 'full'); }
+function printBrief() { runPrint(buildBrief(), 'brief'); }
+function printChoice() {
+  const s = rptScope();
+  dlg('Что напечатать?', `<div class="pchoice">
+    <button type="button" id="bBrief">${ico('print', 20)}<span><b>Краткий отчёт</b><small>Нефть, жидкость, скважины, газ, НИЗ и ТИЗ по годам и график</small></span></button>
+    <button type="button" id="bPrintFull">${ico("print", 20)}<span><b>Полный отчёт</b><small>Все графики, таблица по годам и экономика</small></span></button>
+    <button type="button" id="bPres">${ico('chart', 20)}<span><b>Презентация для руководства</b><small>Слайды с графиками, экономикой и капвложениями</small></span></button>
+    <button type="button" id="bXlsx">${ico('save', 20)}<span><b>Полный расчёт в Excel</b><small>Все формы, запасы и графики — для печати из Excel</small></span></button></div>
+    <p class="mute">Отчёт строится для: <b>${esc(rptScopeName(s))}</b>. Чтобы напечатать отдельное месторождение, выберите его вкладкой на странице «Прогноз».</p>`);
+}
+
+// ---------- Презентация для руководства ----------
+function niceMax(m) { if (m <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(m))), f = m / p; return (f <= 1 ? 1 : f <= 1.5 ? 1.5 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 3 ? 3 : f <= 4 ? 4 : f <= 5 ? 5 : f <= 6 ? 6 : f <= 8 ? 8 : 10) * p; }
+// красивый график для слайда: столбцы (можно с накоплением), линии с заливкой, вторая ось, подпись максимума
+function niceStep(r) { if (!(r > 0)) return 1; const p = Math.pow(10, Math.floor(Math.log10(r))), f = r / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
+function svgPro(o) {
+  const W = o.W || 1200, H = o.H || 560, bars = o.bars || [], lines = o.lines || [], leg = [...bars.map(s => ({ ...s, b: 1 })), ...lines];
+  // легенда внизу, с переносом строк
+  const L = 84, Rr = o.y2 ? 70 : 24;
+  const CW = 10.4, items = leg.map(s => ({ s, w: 34 + s.n.length * CW })), rowsL = []; let cur = [], cw = 0;
+  items.forEach(it => { if (cw + it.w > W - L - 10 && cur.length) { rowsL.push(cur); cur = []; cw = 0; } cur.push(it); cw += it.w + 18; }); if (cur.length) rowsL.push(cur);
+  const T = 40, B = 48 + rowsL.length * 30, pw = W - L - Rr, ph = H - T - B, N = o.x.length;
+  const stackT = o.stack ? o.x.map((_, i) => bars.reduce((t, s) => t + Math.max(0, s.v[i] || 0), 0)) : [];
+  const leftV = [...(o.stack ? stackT : bars.flatMap(s => s.v)), ...lines.filter(l => l.ax !== 2).flatMap(s => s.v)].map(v => +v || 0);
+  const vmx = Math.max(0, ...leftV), vmn = Math.min(0, ...leftV), st = niceStep((vmx - vmn) / 5 || 1);
+  const lo1 = Math.floor(vmn / st) * st, mx1 = Math.max(st, Math.ceil(vmx / st) * st);
+  const rv = lines.filter(l => l.ax === 2).flatMap(s => s.v), mx2 = o.y2max || (rv.length ? niceStep(Math.max(1e-9, ...rv) / 5) * 5 : 1);
+  const x = i => L + pw * (i + .5) / N, y1 = v => T + ph * (1 - (v - lo1) / (mx1 - lo1)), y2 = v => T + ph * (1 - v / mx2);
+  const dg = st < 1 ? (st < .1 ? 2 : 1) : 0;
+  let g = `<defs>${lines.filter(l => l.area).map((l, j) => `<linearGradient id="ga${j}${o.id || ''}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${l.c}" stop-opacity=".28"/><stop offset="1" stop-color="${l.c}" stop-opacity="0"/></linearGradient>`).join('')}</defs>`;
+  const nT = Math.round((mx1 - lo1) / st);
+  for (let k = 0; k <= nT; k++) { const v = lo1 + st * k, yy = y1(v), z = Math.abs(v) < st / 1e6; g += `<line x1="${L}" x2="${W - Rr}" y1="${yy}" y2="${yy}" stroke="${z ? '#9aa6ae' : '#e6eaed'}" stroke-width="${z ? 1.6 : 1}"/><text x="${L - 12}" y="${yy + 6}" font-size="18" text-anchor="end" fill="#6b7780">${fmtS(z ? 0 : v, dg)}</text>`; }
+  if (rv.length) for (let k = 0; k <= 5; k++) g += `<text x="${W - Rr + 10}" y="${y2(mx2 * k / 5) + 6}" font-size="18" fill="#6b7780">${fmtS(mx2 * k / 5, 0)}</text>`;
+  const slot = pw / N, nb = o.stack ? 1 : Math.max(1, bars.length), bw = Math.min(46, slot * .68 / nb);
+  if (o.stack) { const acc = o.x.map(() => 0); bars.forEach(s => s.v.forEach((v, i) => { if (!(v > 0)) return; const y0 = y1(acc[i]), yt = y1(acc[i] + v); acc[i] += v; g += `<rect x="${x(i) - bw / 2}" y="${yt}" width="${bw}" height="${Math.max(.5, y0 - yt)}" fill="${s.c}" stroke="#fff" stroke-width="1"/>`; })); }
+  else bars.forEach((s, j) => s.v.forEach((v, i) => { if (!v) return; const xx = x(i) - nb * bw / 2 + j * bw, yt = y1(Math.max(v, 0)), h = Math.abs(y1(v) - y1(0)); g += `<rect x="${xx + 1}" y="${yt}" width="${bw - 2}" height="${Math.max(h, .5)}" rx="${Math.min(5, bw / 4)}" fill="${s.c}"/>`; }));
+  lines.forEach(s => { const yy = s.ax === 2 ? y2 : y1, pts = s.v.map((v, i) => [x(i), yy(+v || 0)]);
+    if (s.area) g += `<path d="M${pts[0][0]},${yy(0)} ${pts.map(p => 'L' + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')} L${pts[N - 1][0]},${yy(0)} Z" fill="url(#ga${lines.filter(l => l.area).indexOf(s)}${o.id || ''})"/>`;
+    g += `<polyline fill="none" stroke="${s.c}" stroke-width="${s.w || 4}" ${s.dash ? 'stroke-dasharray="10 7"' : ''} stroke-linejoin="round" stroke-linecap="round" points="${pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}"/>`; });
+  if (o.peak) { const s = o.peak, v = s.v, pi = v.reduce((b, c, i) => c > v[b] ? i : b, 0), yy = (s.ax === 2 ? y2 : y1)(v[pi]); if (v[pi] > 0) { const t = fmtS(v[pi], v[pi] >= 100 ? 0 : 1) + ' ' + (s.u || ''), tw = t.length * 10.5 + 24, tx = Math.min(Math.max(x(pi), L + tw / 2), W - Rr - tw / 2); g += `<circle cx="${x(pi)}" cy="${yy}" r="8" fill="#fff" stroke="${s.c}" stroke-width="4"/><rect x="${tx - tw / 2}" y="${Math.max(2, yy - 54)}" width="${tw}" height="36" rx="9" fill="#1b2b33"/><text x="${tx}" y="${Math.max(2, yy - 54) + 25}" font-size="19" font-weight="700" text-anchor="middle" fill="#fff">${t}</text>`; } }
+  const step = Math.ceil(N / 13); o.x.forEach((v, i) => { if ((i % step === 0 && N - 1 - i >= step * .6) || i === N - 1) g += `<text x="${x(i)}" y="${T + ph + 30}" font-size="18" text-anchor="middle" fill="#6b7780">${v}</text>`; });
+  g += `<text x="4" y="22" font-size="18" fill="#6b7780">${xe(o.y1 || '')}</text>`; if (o.y2) g += `<text x="${W - 4}" y="22" font-size="18" text-anchor="end" fill="#6b7780">${xe(o.y2)}</text>`;
+  rowsL.forEach((row, ri) => { let lx = L; const yy = T + ph + 62 + ri * 30; row.forEach(({ s, w }) => { g += `${s.b ? `<rect x="${lx}" y="${yy - 14}" width="20" height="17" rx="3" fill="${s.c}"/>` : `<line x1="${lx}" x2="${lx + 24}" y1="${yy - 6}" y2="${yy - 6}" stroke="${s.c}" stroke-width="5" stroke-linecap="round" ${s.dash ? 'stroke-dasharray="7 5"' : ''}/>`}<text x="${lx + 32}" y="${yy}" font-size="18" fill="#1b2b33">${xe(s.n)}</text>`; lx += w + 18; }); });
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif" preserveAspectRatio="xMidYMid meet">${g}</svg>`;
+}
+function svgTornado(items, base) {
+  const W = 900, H = 70 + items.length * 96, L = 250, Rr = 30, pw = W - L - Rr, mid = L + pw / 2;
+  const mx = Math.max(1, ...items.flatMap(x => [Math.abs(x.lo - base), Math.abs(x.hi - base)]));
+  const X = v => mid + (v - base) / mx * pw / 2 * .66;
+  let g = `<line x1="${mid}" x2="${mid}" y1="34" y2="${H - 34}" stroke="#1b2b33" stroke-width="2"/><text x="${mid}" y="22" font-size="20" text-anchor="middle" fill="#1b2b33" font-weight="700">базовый ЧДД ${fmtS(base)}</text>`;
+  items.forEach((it, i) => { const y = 50 + i * 96;
+    [[it.lo, '#e07a5f'], [it.hi, '#3a8270']].forEach(([v, c]) => { const a = Math.min(X(v), mid), w = Math.abs(X(v) - mid); g += `<rect x="${a}" y="${y}" width="${Math.max(w, 1)}" height="52" rx="7" fill="${c}"/><text x="${X(v) + (v < base ? -10 : 10)}" y="${y + 34}" font-size="20" text-anchor="${v < base ? 'end' : 'start'}" fill="#1b2b33">${fmtS(v)}</text>`; });
+    g += `<text x="6" y="${y + 34}" font-size="21" fill="#1b2b33" font-weight="600">${xe(it.n.split(' ')[0])}</text>${it.n.split(' ')[1] ? `<text x="6" y="${y + 58}" font-size="21" fill="#1b2b33" font-weight="600">${xe(it.n.split(' ').slice(1).join(' '))}</text>` : ''}`; });
+  g += `<rect x="${L}" y="${H - 24}" width="18" height="16" rx="3" fill="#e07a5f"/><text x="${L + 26}" y="${H - 10}" font-size="18" fill="#5b6670">параметр −20%</text><rect x="${L + 200}" y="${H - 24}" width="18" height="16" rx="3" fill="#3a8270"/><text x="${L + 226}" y="${H - 10}" font-size="18" fill="#5b6670">параметр +20%, млн руб</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif" preserveAspectRatio="xMidYMid meet">${g}</svg>`;
+}
+function buildPres() {
+  compute();
+  const s = rptScope(), r = prodOf(s), ec = econOf(s), Y = r.year, N = Y.length, be = breakEven(s), dr = P.econ.discountRate ?? 15;
+  const date = new Date().toLocaleDateString('ru-RU'), sname = rptScopeName(s), oilT = sum(r.oil);
+  let pk = 0; r.oil.forEach((v, i) => { if (v > r.oil[pk]) pk = i; });
+  const k5 = Math.min(N - 1, pk + 5), dec = r.oil[pk] > 0 && k5 > pk && r.oil[k5] > 0 ? (1 - Math.pow(r.oil[k5] / r.oil[pk], 1 / (k5 - pk))) * 100 : null;
+  const lays = allLayers().filter(x => s === 'all' || s === 'f:' + x.f.id || s === 'l:' + x.L.id), flds = s === 'all' ? P.fields : s.startsWith('f:') ? P.fields.filter(f => 'f:' + f.id === s) : [];
+  const pads = flds.reduce((t, f) => t + sum(f.pads.map(num)), 0), seis = flds.reduce((t, f) => t + sum(f.seis.map(num)), 0);
+  const nI = sum(r.nInjDrill || []), tax = sum(ec.propTax) + sum(ec.profitTax), opexAll = sum(ec.opex) + sum(ec.transport) + sum(ec.abandon);
+  const pl = (n, a, b, c) => { const m = Math.abs(n) % 100, k = m % 10; return (m > 10 && m < 20) ? c : k === 1 ? a : k > 1 && k < 5 ? b : c; };
+  const yrs = v => fmtS(v, 1) + ' ' + pl(Math.round(v), 'год', 'года', 'лет');
+  const tile = (l, v, u, sub, cls) => `<div class="ptl ${cls || ''}"><span>${l}</span><b>${v}<small>${u || ''}</small></b>${sub ? `<em>${sub}</em>` : ''}</div>`;
+  const pages = [];
+  const slide = (title, sub, body, cls) => pages.push({ title, sub, body, cls });
+  // 1. Титул
+  pages.push({ cover: 1, body: `<div class="pcv"><div class="pcvt"><p class="pk">Прогноз добычи нефти и газа · экономическая оценка</p><h1>${esc(P.name)}</h1><p class="pcs">${esc(s === 'all' ? regionLine() : sname)} · ${Y[0]}–${Y[N - 1]} гг. · ${flds.length || 1} ${pl(flds.length || 1, 'месторождение', 'месторождения', 'месторождений')}, ${lays.length} ${pl(lays.length, 'пласт', 'пласта', 'пластов')}</p></div>
+    <div class="pcvk">${tile('Добыча нефти за период', fmtS(oilT, 0), ' тыс. т')}${tile('ЧДД при ставке ' + dr + '%', fmtS(ec.npv, 0), ' млн руб', '', ec.npv >= 0 ? 'spos' : 'sneg')}${tile('ВНД', ec.irr == null ? '—' : fmtS(ec.irr * 100, 1), ec.irr == null ? '' : ' %')}${tile('Окупаемость', ec.payback ? fmtS(ec.payback.years, 1) : '—', ec.payback ? ' ' + pl(Math.round(ec.payback.years), 'год', 'года', 'лет') : '')}</div>
+    <p class="pcf">Разработано Кикаев М.А. · ${date}</p></div>` });
+  // 2. Ключевые показатели
+  slide('Ключевые показатели проекта', esc(sname) + ' · ' + Y[0] + '–' + Y[N - 1] + ' гг.', `<div class="pgrid">
+    ${tile('Добыча нефти', fmtS(oilT, 1), ' тыс. т', 'пик ' + fmtS(r.oil[pk], 1) + ' тыс. т в ' + Y[pk] + ' г.')}
+    ${tile('Добыча жидкости', fmtS(sum(r.liq), 1), ' тыс. т', 'обводнённость на конец ' + fmtS(r.wc[N - 1], 1) + '%')}
+    ${tile('Попутный газ', fmtS(sum(r.gas), 1), ' млн м³', 'утилизация ' + fmtS(sum(r.gasUsed) / Math.max(1e-9, sum(r.gas)) * 100, 0) + '%')}
+    ${tile('Новые скважины', fmtS(sum(r.newW)), ' шт', `ННС ${fmtS(sum(r.newW) - sum(r.nGS))} · ГС ${fmtS(sum(r.nGS))}${sum(r.nExplor) ? ' · разв. ' + fmtS(sum(r.nExplor)) : ''}`)}
+    ${tile('Извлекаемые запасы (НИЗ)', fmtS(r.reserves.niz, 0), ' тыс. т', 'отбор за период ' + fmtS(r.reserves.niz ? oilT / r.reserves.niz * 100 : 0, 0) + '% НИЗ')}
+    ${tile('Капитальные вложения', fmtS(ec.totCapex, 0), ' млн руб', 'на 1 т нефти ' + fmtS(oilT ? ec.totCapex * 1000 / oilT : 0, 0) + ' руб')}
+    ${tile('Выручка', fmtS(sum(ec.revenue), 0), ' млн руб', 'Urals ' + fmtS(num(P.econ.urals)) + ' $/барр, курс ' + fmtS(num(P.econ.fx)))}
+    ${tile('Чистый денежный поток', fmtS(sum(ec.cf), 0), ' млн руб', '', sum(ec.cf) >= 0 ? 'spos' : 'sneg')}
+    ${tile('ЧДД (' + dr + '%)', fmtS(ec.npv, 0), ' млн руб', ec.npv >= 0 ? 'проект эффективен' : 'проект неэффективен', ec.npv >= 0 ? 'spos' : 'sneg')}
+    ${tile('ВНД', ec.irr == null ? '—' : fmtS(ec.irr * 100, 1), ec.irr == null ? '' : ' %', 'индекс доходности ' + fmtS(ec.pi, 2))}
+    ${tile('Окупаемость', ec.payback ? fmtS(ec.payback.years, 1) : '—', ec.payback ? ' лет' : '', ec.dpayback ? 'с дисконтом ' + fmtS(ec.dpayback.years, 1) + ' лет' : 'с дисконтом не окупается')}
+    ${tile('Безубыточная цена', be == null ? '—' : fmtS(be, 0), be == null ? '' : ' $/барр', 'Urals, при которой ЧДД = 0')}</div>`);
+  // 3. Добыча и обводнённость
+  slide('Добыча нефти, жидкости и обводнённость', 'по годам, тыс. т и %', `<div class="pch">${svgPro({ id: 'a', x: Y, y1: 'тыс. т', y2: 'обводнённость, %', y2max: 100, bars: [{ v: r.oil, c: '#3a8270', n: 'Нефть' }], lines: [{ v: r.liq, c: '#4a7fd6', n: 'Жидкость', area: 1 }, { v: r.wc, c: '#d39a4a', n: 'Обводнённость', ax: 2, dash: 1 }], peak: { v: r.oil, c: '#3a8270', u: 'тыс. т' } })}</div>
+    <div class="pfacts">${tile('Пик добычи нефти', fmtS(r.oil[pk], 1), ' тыс. т', 'в ' + Y[pk] + ' г.')}${tile('Накопленная за период', fmtS(oilT, 0), ' тыс. т')}${tile('Обводнённость на конец', fmtS(r.wc[N - 1], 1), ' %')}${tile('Падение после пика', dec == null ? '—' : fmtS(dec, 0), dec == null ? '' : ' % в год', 'в среднем за 5 лет')}</div>`);
+  // 4. Фонд и бурение
+  const injL = sum(r.injActive) > 0 ? [{ v: r.injActive, c: '#4a7fd6', n: 'Нагнетательные', dash: 1 }] : [];
+  slide('Фонд скважин и бурение', 'ввод новых скважин и действующий фонд на конец года', `<div class="pch">${svgPro({ id: 'b', x: Y, y1: 'скважин', bars: [{ v: r.newW, c: '#8467d6', n: 'Ввод новых' }], lines: [{ v: r.active, c: '#1b2b33', n: 'Добывающие (действующий фонд)' }, ...injL] })}</div>
+    <div class="pfacts">${tile('Новых добывающих', fmtS(sum(r.newW)), ' шт', `ННС ${fmtS(sum(r.newW) - sum(r.nGS))} · ГС ${fmtS(sum(r.nGS))}`)}${tile('Нагнетательных и разведочных', fmtS(nI + sum(r.nExplor) + sum(r.toInj)), ' шт', `нагн. ${fmtS(nI + sum(r.toInj))} · разв. ${fmtS(sum(r.nExplor))}`)}${tile('Проходка', fmtS(sum(r.drill) + sum(r.drillExplor), 1), ' тыс. м')}${tile('Кустовые площадки', fmtS(pads), ' шт', seis ? 'сейсмика 3Д ' + fmtS(seis) + ' км²' : '')}</div>`);
+  // 5. Месторождения и пласты
+  if (s === 'all' || s.startsWith('f:')) {
+    const lim = 11; let n = 0, more = 0, rowsH = '';
+    flds.forEach(f => { const a = R.fields[f.id], e = econOf('f:' + f.id);
+      if (n++ < lim) rowsH += `<tr class="pfr"><td>${esc(f.name)}<small>${esc(regionById(f.region).name)}</small></td><td>${fmtS(a.reserves.niz, 0)}</td><td>${fmtS(sum(a.oil), 1)}</td><td>${fmtS(a.reserves.niz ? sum(a.oil) / a.reserves.niz * 100 : 0, 0)}%</td><td>${fmtS(sum(a.gas), 1)}</td><td>${fmtS(sum(a.newW))}</td><td>${fmtS(e.totCapex, 0)}</td><td class="${e.npv >= 0 ? 'spos' : 'sneg'}">${fmtS(e.npv, 0)}</td></tr>`; else more++;
+      if (f.layers.length > 1) f.layers.forEach(L => { const q = R.layers[L.id]; if (n++ < lim) rowsH += `<tr><td class="pl">${esc(L.name)}</td><td>${fmtS(q.reserves.niz, 0)}</td><td>${fmtS(sum(q.oil), 1)}</td><td>${fmtS(q.reserves.niz ? sum(q.oil) / q.reserves.niz * 100 : 0, 0)}%</td><td>${fmtS(sum(q.gas), 1)}</td><td>${fmtS(sum(q.newW))}</td><td></td><td></td></tr>`; else more++; }); });
+    if (flds.length > 1) rowsH += `<tr class="ptot"><td>Итого</td><td>${fmtS(r.reserves.niz, 0)}</td><td>${fmtS(oilT, 1)}</td><td>${fmtS(r.reserves.niz ? oilT / r.reserves.niz * 100 : 0, 0)}%</td><td>${fmtS(sum(r.gas), 1)}</td><td>${fmtS(sum(r.newW))}</td><td>${fmtS(ec.totCapex, 0)}</td><td class="${ec.npv >= 0 ? 'spos' : 'sneg'}">${fmtS(ec.npv, 0)}</td></tr>`;
+    slide('Месторождения и пласты', 'запасы, добыча и эффективность по объектам' + (flds.length > 1 ? '; добыча нефти по месторождениям' : ''), `<table class="ptab"><thead><tr><th>Объект</th><th>НИЗ,<br>тыс. т</th><th>Нефть за период,<br>тыс. т</th><th>Отбор<br>НИЗ</th><th>Газ,<br>млн м³</th><th>Новых<br>скважин</th><th>Капвложения,<br>млн руб</th><th>ЧДД,<br>млн руб</th></tr></thead><tbody>${rowsH}</tbody></table>${more ? `<p class="pnote">И ещё ${more} строк — полная таблица в файле Excel.</p>` : ''}${flds.length > 1 && n <= 8 ? `<div class="pch">${svgPro({ id: 'f', x: Y, W: 1400, H: Math.max(300, 620 - n * 46), y1: 'нефть, тыс. т', stack: 1, bars: flds.slice(0, 6).map((f, i) => ({ v: R.fields[f.id].oil, c: ['#3a8270', '#4a7fd6', '#d39a4a', '#8467d6', '#6fbfa3', '#e07a5f'][i], n: f.name })) })}</div>` : ''}`);
+  }
+  // 6. Экономика
+  const cumD = []; let acc = 0; ec.dcf.forEach(v => cumD.push(acc += v));
+  const struct = sum(ec.revenue) > 0 && sum(ec.cf) > 0 ? [['НДПИ', sum(ec.ndpi), '#d39a4a'], ['Операционные затраты и транспорт', opexAll, '#4a7fd6'], ['Налоги', tax, '#8467d6'], ['Капвложения', ec.totCapex, '#e07a5f'], ['Чистый денежный поток', sum(ec.cf), '#3a8270']] : null;
+  const rev = sum(ec.revenue);
+  slide('Экономическая эффективность', 'денежный поток и показатели, млн руб без НДС', `<div class="p2"><div class="pkv">${[['Выручка', sum(ec.revenue)], ['НДПИ', -sum(ec.ndpi)], ['Операционные затраты и транспорт', -opexAll], ['Налоги на прибыль и имущество', -tax], ['Капитальные вложения', -ec.totCapex], ['Чистая прибыль', sum(ec.netIncome)], ['Чистый денежный поток', sum(ec.cf)]].map(([l, v], i) => `<p class="${i === 6 ? 'pbt' : ''}"><span>${l}</span><b class="${v < 0 ? 'sneg' : ''}">${fmtS(v, 0)}</b></p>`).join('')}
+    <div class="pkk">${tile('ЧДД ' + dr + '%', fmtS(ec.npv, 0), '', '', ec.npv >= 0 ? 'spos' : 'sneg')}${tile('ВНД', ec.irr == null ? '—' : fmtS(ec.irr * 100, 1) + '%', '')}${tile('ИД', fmtS(ec.pi, 2), '')}${tile('Окупаемость', ec.payback ? yrs(ec.payback.years) : '—', '')}</div></div>
+    <div class="pch">${svgPro({ id: 'c', x: Y, W: 860, H: 740, y1: 'млн руб', bars: [{ v: ec.cf, c: '#6fbfa3', n: 'ЧДП' }], lines: [{ v: cumD, c: '#1b2b33', n: 'Накопленный ЧДД' }] })}</div></div>
+    ${struct ? `<div class="pstr">${struct.map(([l, v, c]) => `<i style="flex:${Math.max(v, 0)};background:${c}" title="${l}"></i>`).join('')}</div><div class="pstl">${struct.map(([l, v, c]) => `<span><i style="background:${c}"></i>${l} <b>${fmtS(v / rev * 100, 0)}%</b></span>`).join('')}<span class="mute">— доля в выручке</span></div>` : ''}`);
+  // 7. Капвложения
+  const capK = [['Эксплуатационное бурение', 'capDrill', '#3a8270'], ['Разведочное бурение', 'capExplor', '#2c5f8a'], ['Обустройство скважин', 'capArr', '#4a7fd6'], ['Кустовые площадки', 'capPads', '#8467d6'], ['Перевод в ППД', 'capPpd', '#6fbfa3'], ['Сейсморазведка 3Д', 'capSeis', '#d39a4a'], ['Прочие', 'capOther', '#9aa6ae']].map(([n, k, c]) => ({ n, k, c, v: sum(ec[k] || []) })).filter(x => x.v > 0.05);
+  const capMx = Math.max(1, ...capK.map(x => x.v));
+  slide('Капитальные вложения', 'структура и распределение по годам, млн руб', `<div class="p2"><div class="pcap">${capK.map(x => `<div><p><span>${x.n}</span><b>${fmtS(x.v, 0)}</b><em>${fmtS(x.v / Math.max(1e-9, ec.totCapex) * 100, 0)}%</em></p><i><s style="width:${x.v / capMx * 100}%;background:${x.c}"></s></i></div>`).join('')}<p class="ptotc"><span>Всего капвложений</span><b>${fmtS(ec.totCapex, 0)} млн руб</b></p><p class="pnote">На 1 скважину ${fmtS(sum(r.newW) ? ec.totCapex / sum(r.newW) : 0, 0)} млн руб · на 1 т нефти ${fmtS(oilT ? ec.totCapex * 1000 / oilT : 0, 0)} руб</p></div>
+    <div class="pch">${svgPro({ id: 'd', x: Y, W: 860, H: 740, y1: 'млн руб', stack: 1, bars: capK.map(x => ({ v: ec[x.k], c: x.c, n: x.n })).slice(0, 4).concat(capK.length > 4 ? [{ v: Y.map((_, i) => capK.slice(4).reduce((t, x) => t + (ec[x.k][i] || 0), 0)), c: '#9aa6ae', n: 'Прочие' }] : []) })}</div></div>`);
+  // 8. Чувствительность, допущения, выводы
+  const sens = [['Цена нефти', 'p'], ['Объём добычи', 'q'], ['Капвложения', 'c'], ['Операционные затраты', 'o']].map(([n, k]) => ({ n, lo: econFor(s, null, { [k]: 0.8 }).npv, hi: econFor(s, null, { [k]: 1.2 }).npv })).sort((a, b) => Math.abs(b.hi - b.lo) - Math.abs(a.hi - a.lo));
+  const concl = [ec.npv >= 0 ? `Проект эффективен: ЧДД ${fmtS(ec.npv, 0)} млн руб при ставке ${dr}%${ec.irr != null ? ', ВНД ' + fmtS(ec.irr * 100, 1) + '%' : ''}.` : `При текущих допущениях проект неэффективен: ЧДД ${fmtS(ec.npv, 0)} млн руб.`,
+    ec.payback ? `Капвложения ${fmtS(ec.totCapex, 0)} млн руб окупаются за ${yrs(ec.payback.years)}${ec.dpayback ? ' (с дисконтом — за ' + yrs(ec.dpayback.years) + ')' : ''}.` : 'Капвложения в прогнозном периоде не окупаются.',
+    be != null ? `ЧДД остаётся положительным при цене Urals выше ${fmtS(be, 0)} $/барр (в расчёте ${fmtS(num(P.econ.urals))} $/барр).` : '',
+    `Сильнее всего на результат влияет параметр «${sens[0].n.toLowerCase()}»: ±20% меняют ЧДД от ${fmtS(sens[0].lo, 0)} до ${fmtS(sens[0].hi, 0)} млн руб.`,
+    r.reserves.niz > 0 ? `За ${N} ${pl(N, 'год', 'года', 'лет')} отбирается ${fmtS(oilT / r.reserves.niz * 100, 0)}% извлекаемых запасов; остаток ${fmtS(Math.max(0, r.tiz[N - 1]), 0)} тыс. т.` : ''].filter(Boolean);
+  slide('Риски, допущения и выводы', 'изменение ЧДД при отклонении параметра на ±20%', `<div class="p2 p2e"><div class="pch">${svgTornado(sens, ec.npv)}</div><div><ul class="pcon">${concl.map(t => `<li>${t}</li>`).join('')}</ul>
+    <table class="pas">${[['Цена Urals', fmtS(num(P.econ.urals)) + ' $/барр'], ['Курс', fmtS(num(P.econ.fx), 1) + ' руб/$'], ['Ставка дисконтирования', dr + '%'], ['НДПИ', P.econ.ndpiMode === 'fixed' ? fmtS(num(P.econ.ndpiFixed)) + ' руб/т' : 'по формуле НК РФ, ' + fmtS(E.ndpiFormula(num(P.econ.urals), num(P.econ.fx), num(P.econ.bblPerTon), P.econ)) + ' руб/т'], ['Налог на прибыль', (P.econ.profitTax ?? 25) + '%'], ['Расчёт добычи', P.calcMode === 'excel' ? 'как в исходной форме Excel' : 'точный']].map(a => `<tr><td>${a[0]}</td><td>${a[1]}</td></tr>`).join('')}</table></div></div>`);
+  const tot = pages.length;
+  return pages.map((p, i) => p.cover ? `<section class="sl cover">${p.body}</section>` : `<section class="sl"><header><div><h2>${p.title}</h2><p>${p.sub}</p></div><span class="plogo">${esc(P.name)}</span></header><div class="pbody">${p.body}</div><footer><span>Прогноз добычи нефти и газа · ${esc(sname)}</span><span>Разработано Кикаев М.А.</span><span>${i + 1} / ${tot}</span></footer></section>`).join('');
+}
+function showPres() {
+  let v = $('#presV'); if (!v) { v = document.createElement('div'); v.id = 'presV'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'Презентация'); document.body.appendChild(v); }
+  v.innerHTML = `<div class="pvbar"><b>Презентация для руководства</b><button type="button" class="btn pri" id="bPresPrint">${ico('print', 18)}Печать или PDF</button><button type="button" class="btn" id="bPresClose">Закрыть</button></div><div class="pvs">${buildPres()}</div><p class="pvh">В окне печати выберите «Сохранить как PDF», чтобы отправить презентацию файлом. Листы A4 альбомные.</p>`;
+  v.classList.add('open'); document.documentElement.classList.add('noscroll'); v.scrollTop = 0;
+}
+function closePres() { const v = $('#presV'); if (v) v.classList.remove('open'); document.documentElement.classList.remove('noscroll'); }
+function printPres() { runPrint(buildPres(), 'pres'); }
 
 // ---------- Аккаунт Claude (если открыто как артефакт) ----------
 (async () => {
