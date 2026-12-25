@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="plast-build" content="2026.12.25.1">
+<meta name="plast-build" content="2026.12.25.2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Прогноз добычи нефти</title>
 <meta name="claude:search" content="Приложение для прогноза добычи нефти, жидкости и попутного газа с экономикой. Пользователь выбирает регион России, добавляет пласты, вводит запасы НГЗ, НИЗ, ТИЗ и план бурения, получает карточки итогов, график динамики добычи с переключателями, баланс запасов, прогноз по годам, ЧДД и ВНД, выгружает в Excel. Тёмно-бирюзовая шапка с вкладками и белые карточки на светлом фоне, работает без интернета.">
@@ -107,7 +107,7 @@ button{cursor:pointer}
       <button type="button" id="bShare">Поделиться приложением</button>
     </div>
     <small class="mute" id="sync"></small>
-    <small class="mute" id="offlineStatus">Сборка 25.12.2026 · 1</small>
+    <small class="mute" id="offlineStatus">Сборка 25.12.2026 · 2</small>
   </div></section>
 </header>
 
@@ -924,10 +924,10 @@ const Engine = (() => {
     ['oilN', '   из новых скважин', 'тыс.т', 1],
     ['oil', 'Добыча нефти мех. способом', 'тыс.т', 1],
     ['newW', 'Ввод новых добывающих скважин, всего', 'шт', 0, 'main'],
-    ['nExpl', '   из эксплуатационного бурения', 'шт', 0],
+    ['nExpl', '   ННС из эксплуатационного бурения', 'шт', 0],
     ['nExplor', '   из разведочного бурения', 'шт', 0],
     ['nTransfer', '   перевод с других объектов', 'шт', 0],
-    ['nGS', '   из них горизонтальных (ГС)', 'шт', 0],
+    ['nGS', '   ГС из эксплуатационного бурения', 'шт', 0],
     ['qNew', 'Среднесут. дебит нефти новой скв.', 'т/сут', 1],
     ['daysNew', 'Ср. число дней работы новой скв.', 'дни', 0],
     ['depth', 'Средняя глубина новой скважины', 'м', 0],
@@ -1814,15 +1814,23 @@ function reportsCard(s) {
   ${it('bPrint3', 'print', 'Полный отчёт', 'Все графики, таблица по годам и экономика')}
   ${it('bXlsx3', 'save', 'Полный расчёт в Excel', 'Все формы по участку, месторождениям и пластам, запасы, графики — готово к печати')}</div></section>`;
 }
+// Те же четыре непересекающиеся категории, что и в плане и полной форме.
+function wellBreakdown(r) {
+  return [['nExpl', 'ННС'], ['nGS', 'ГС'], ['nExplor', 'разв.'], ['nTransfer', 'перев.']]
+    .map(([key, label]) => {
+      const count = sum(r[key]);
+      return count ? fmtS(count) + ' ' + label : '';
+    }).filter(Boolean).join(' · ') || 'не запланирован';
+}
 function viewResult() {
   const s = ui.scope, r = prodOf(s), ec = econOf(s), Y = r.year, N = Y.length;
   let pk = 0; r.oil.forEach((v, i) => { if (v > r.oil[pk]) pk = i; });
-  const be = breakEven(s), expl = sum(r.nExpl), exr = sum(r.nExplor), tr = sum(r.nTransfer);
+  const be = breakEven(s);
   return guideCard() + scopeTabs() + `
   <div class="kg">
     ${kcard('drop', 'g', 'Нефть за период', fmtS(sum(r.oil), 2), 'тыс. т', r.oil[pk] > 0 ? `Пик ${fmt(r.oil[pk], 1)} тыс. т в ${Y[pk]} г.` : (ec.econLimitYear ? 'Достигнут экономический предел' : 'Проверьте запасы и план бурения'))}
     ${kcard('flame', 'b', 'Попутный газ', fmtS(sum(r.gas), 2), 'млн м³', 'За период прогноза')}
-    ${kcard('rig', 'p', 'Ввод скважин', fmtS(sum(r.newW)), 'скв.', [expl && expl + ' экспл.', exr && exr + ' разв.', tr && tr + ' перевод'].filter(Boolean).join(' · ') || 'не запланирован')}
+    ${kcard('rig', 'p', 'Ввод скважин', fmtS(sum(r.newW)), 'скв.', wellBreakdown(r))}
     ${kcard('layers', 'o', 'Остаток запасов', fmtS(r.tiz[N - 1], 2), 'тыс. т', 'На конец ' + Y[N - 1] + ' г.')}
     ${kcard('coin', ec.npv < 0 ? 'r' : 'g', 'ЧДД', fmtS(ec.npv), 'млн руб', ec.npv > 0 ? 'Положительный ЧДД' : ec.npv < 0 ? 'Отрицательный ЧДД' : 'Нулевой ЧДД')}
     ${kcard('pct', 'b', 'ВНД (IRR)', ec.irr === null ? '–' : fmtS(ec.irr * 100, 1), ec.irr === null ? '' : '%', ec.irr === null ? 'ВНД не определена' : 'Ставка дисконтирования ' + fmtS(P.econ.discountRate) + '%')}
@@ -2978,12 +2986,17 @@ function buildPres() {
   pages.push({ cover: 1, body: `<div class="pcv"><div class="pcvt"><p class="pk">Прогноз добычи нефти и газа · экономическая оценка</p><h1>${esc(P.name)}</h1><p class="pcs">${esc(s === 'all' ? regionLine() : sname)} · ${Y[0]}–${Y[N - 1]} гг. · ${flds.length || 1} ${pl(flds.length || 1, 'месторождение', 'месторождения', 'месторождений')}, ${lays.length} ${pl(lays.length, 'пласт', 'пласта', 'пластов')}</p></div>
     <div class="pcvk">${tile('Добыча нефти за период', fmtS(oilT, 0), ' тыс. т')}${tile('ЧДД при ставке ' + dr + '%', fmtS(ec.npv, 0), ' млн руб', '', ec.npv >= 0 ? 'spos' : 'sneg')}${tile('ВНД', ec.irr == null ? '—' : fmtS(ec.irr * 100, 1), ec.irr == null ? '' : ' %')}${tile('Окупаемость', payValue(ec.payback), ec.payback ? ' ' + pl(Math.round(ec.payback.years), 'год', 'года', 'лет') : '')}</div>
     <p class="pcf">Разработано Кикаев М.А. · ${date}</p></div>` });
+  // После остановки нет отбора жидкости и обводнённость не определена.
+  let lastFlow = N - 1;
+  while (lastFlow >= 0 && !(r.liq[lastFlow] > 0)) lastFlow--;
+  const wcYear = lastFlow >= 0 ? ' в ' + Y[lastFlow] + ' г.' : '';
+  const wcValue = lastFlow >= 0 ? fmtS(r.wc[lastFlow], 1) : '—';
   // 2. Ключевые показатели
   slide('Ключевые показатели проекта', esc(sname) + ' · ' + Y[0] + '–' + Y[N - 1] + ' гг.', `<div class="pgrid">
     ${tile('Добыча нефти', fmtS(oilT, 1), ' тыс. т', 'пик ' + fmtS(r.oil[pk], 1) + ' тыс. т в ' + Y[pk] + ' г.')}
-    ${tile('Добыча жидкости', fmtS(sum(r.liq), 1), ' тыс. т', 'обводнённость на конец ' + fmtS(r.wc[N - 1], 1) + '%')}
+    ${tile('Добыча жидкости', fmtS(sum(r.liq), 1), ' тыс. т', lastFlow >= 0 ? 'обводнённость' + wcYear + ' ' + wcValue + '%' : 'нет отбора жидкости')}
     ${tile('Попутный газ', fmtS(sum(r.gas), 1), ' млн м³', 'утилизация ' + fmtS(sum(r.gasUsed) / Math.max(1e-9, sum(r.gas)) * 100, 0) + '%')}
-    ${tile('Новые скважины', fmtS(sum(r.newW)), ' шт', `ННС ${fmtS(sum(r.newW) - sum(r.nGS))} · ГС ${fmtS(sum(r.nGS))}${sum(r.nExplor) ? ' · разв. ' + fmtS(sum(r.nExplor)) : ''}`)}
+    ${tile('Новые скважины', fmtS(sum(r.newW)), ' шт', wellBreakdown(r))}
     ${tile('Извлекаемые запасы (НИЗ)', stockText(r.reserves.niz), ' тыс. т', 'отбор за период ' + fmtS(r.reserves.niz ? oilT / r.reserves.niz * 100 : 0, 0) + '% НИЗ')}
     ${tile('Капитальные вложения', fmtS(ec.totCapex, 0), ' млн руб', oilT ? 'на 1 т нефти ' + fmtS(ec.totCapex * 1000 / oilT, 0) + ' руб' : 'нет добычи за период')}
     ${tile('Выручка', fmtS(sum(ec.revenue), 0), ' млн руб', 'Urals ' + fmtS(num(P.econ.urals)) + ' $/барр, курс ' + fmtS(num(P.econ.fx)))}
@@ -2994,11 +3007,11 @@ function buildPres() {
     ${tile('Безубыточная цена', be == null ? '—' : fmtS(be, 0), be == null ? '' : ' $/барр', 'Urals, при которой ЧДД = 0')}</div>`);
   // 3. Добыча и обводнённость
   slide('Добыча нефти, жидкости и обводнённость', 'по годам, тыс. т и %', `<div class="pch">${svgPro({ id: 'a', x: Y, y1: 'тыс. т', y2: 'обводнённость, %', y2max: 100, bars: [{ v: r.oil, c: '#3a8270', n: 'Нефть' }], lines: [{ v: r.liq, c: '#4a7fd6', n: 'Жидкость', area: 1 }, { v: r.wc, c: '#d39a4a', n: 'Обводнённость', ax: 2, dash: 1 }], peak: { v: r.oil, c: '#3a8270', u: 'тыс. т' } })}</div>
-    <div class="pfacts">${tile('Пик добычи нефти', fmtS(r.oil[pk], 1), ' тыс. т', 'в ' + Y[pk] + ' г.')}${tile('Накопленная за период', fmtS(oilT, 0), ' тыс. т')}${tile('Обводнённость на конец', fmtS(r.wc[N - 1], 1), ' %')}${tile('Падение после пика', dec == null ? '—' : fmtS(dec, 0), dec == null ? '' : ' % в год', 'в среднем за 5 лет')}</div>`);
+    <div class="pfacts">${tile('Пик добычи нефти', fmtS(r.oil[pk], 1), ' тыс. т', 'в ' + Y[pk] + ' г.')}${tile('Накопленная за период', fmtS(oilT, 0), ' тыс. т')}${tile('Обводнённость' + wcYear, wcValue, lastFlow >= 0 ? ' %' : '')}${tile('Падение после пика', dec == null ? '—' : fmtS(dec, 0), dec == null ? '' : ' % в год', 'в среднем за 5 лет')}</div>`);
   // 4. Фонд и бурение
   const injL = sum(r.injActive) > 0 ? [{ v: r.injActive, c: '#4a7fd6', n: 'Нагнетательные', dash: 1 }] : [];
   slide('Фонд скважин и бурение', 'ввод новых скважин и действующий фонд на конец года', `<div class="pch">${svgPro({ id: 'b', x: Y, y1: 'скважин', bars: [{ v: r.newW, c: '#8467d6', n: 'Ввод новых' }], lines: [{ v: r.active, c: '#1b2b33', n: 'Добывающие (действующий фонд)' }, ...injL] })}</div>
-    <div class="pfacts">${tile('Новых добывающих', fmtS(sum(r.newW)), ' шт', `ННС ${fmtS(sum(r.newW) - sum(r.nGS))} · ГС ${fmtS(sum(r.nGS))}`)}${tile('Нагнетательных и разведочных', fmtS(nI + sum(r.nExplor) + sum(r.toInj)), ' шт', `нагн. ${fmtS(nI + sum(r.toInj))} · разв. ${fmtS(sum(r.nExplor))}`)}${tile('Проходка', fmtS(sum(r.drill) + sum(r.drillExplor), 1), ' тыс. м')}${tile('Кустовые площадки', fmtS(pads), ' шт', seis ? 'сейсмика 3Д ' + fmtS(seis) + ' км²' : '')}</div>`);
+    <div class="pfacts">${tile('Новых добывающих', fmtS(sum(r.newW)), ' шт', wellBreakdown(r))}${tile('Ввод нагнетательных', fmtS(sum(r.injIn)), ' шт', `бурение ${fmtS(nI)} · перевод ${fmtS(sum(r.toInj))}`)}${tile('Проходка', fmtS(sum(r.drill) + sum(r.drillExplor), 1), ' тыс. м')}${tile('Кустовые площадки', fmtS(pads), ' шт', seis ? 'сейсмика 3Д ' + fmtS(seis) + ' км²' : '')}</div>`);
   // 5. Месторождения и пласты
   if (s === 'all' || s.startsWith('f:')) {
     const lim = 11; let n = 0, more = 0, rowsH = '';

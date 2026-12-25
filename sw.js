@@ -1,5 +1,5 @@
 // Пласт. Автономный комплект одной версии, ограниченный областью приложения.
-const BUILD = '2026.12.25.1';
+const BUILD = '2026.12.25.2';
 const BASE = new URL('./', self.location.href);
 const prefix = 'plast:' + BASE.pathname + ':';
 const CACHE = prefix + BUILD;
