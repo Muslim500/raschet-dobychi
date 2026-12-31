@@ -1,5 +1,5 @@
 // Офлайн-версия приложения. Сеть проверяется при навигации, сохранённый HTML доступен без неё.
-const CACHE = 'forecast-preview-audit-1';
+const CACHE = 'forecast-preview-audit-2026-12-31-1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 const offlinePage = new URL('./index.html', self.registration.scope).href;
 
