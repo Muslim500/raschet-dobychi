@@ -413,27 +413,26 @@ const Engine = (() => {
   const sum = a => a.reduce((s, v) => s + v, 0);
 
   // ---------- Запасы ----------
-  function reserves(p) {
   // Пустая ячейка означает автоматический расчёт; явно заданный ноль — не пустая.
   const stockNumber = v => typeof v === 'number' || typeof v === 'string'
     ? Number(String(v).trim().replace(/\s/g, '').replace(',', '.')) : NaN;
   const stockValid = (v, max = Infinity) => !has(v) || (Number.isFinite(stockNumber(v)) && stockNumber(v) >= 0 && stockNumber(v) <= max);
   const stockValue = (v, max = Infinity) => stockValid(v, max) && has(v) ? stockNumber(v) : 0;
+  function reserves(p) {
     const r = p.reserves || {};
     let ngz, niz, tiz;
     if (r.mode === 'volumetric') {
       ngz = nonneg(r.area) * nonneg(r.h) * between(r.poro, 0, 1) * between(r.so, 0, 1) * nonneg(r.theta) * nonneg(r.rho);
       niz = ngz * between(r.kin, 0, 1);
-      tiz = has(r.tiz) ? between(r.tiz, 0, niz) : niz;
       tiz = has(r.tiz) ? Math.min(stockValue(r.tiz), niz) : niz;
+    } else { // simple: НГЗ, НИЗ, ТИЗ
       const kin = between(r.kin, 0, 1);
-      ngz = nonneg(r.ngz); niz = nonneg(r.niz) || (ngz ? ngz * kin : nonneg(r.tiz));
       ngz = nonneg(r.ngz); niz = has(r.niz) ? stockValue(r.niz) : (ngz ? ngz * kin : stockValue(r.tiz));
-      tiz = has(r.tiz) ? between(r.tiz, 0, niz) : niz;
+      if (!ngz && niz && kin) ngz = niz / kin;
       tiz = has(r.tiz) ? Math.min(stockValue(r.tiz), niz) : niz;
+    }
     const cum0 = Math.max(0, niz - tiz); // накопленная добыча на начало прогноза
     const gc = nonneg(r.gasContent);
-    const knownNiz = ngz > 0 || niz > 0 || has(r.tiz) || r.mode === 'volumetric';
     const knownNiz = ngz > 0 || has(r.niz) || has(r.tiz) || r.mode === 'volumetric';
     const kinR = has(r.kinR) ? stockValue(r.kinR, 1) : (ngz ? niz / ngz : 0);
     const nizR = has(r.kinR) ? ngz * kinR : niz;
@@ -443,6 +442,7 @@ const Engine = (() => {
     if (!stockValid(r.kinR, 1)) stockIssues.push('КИНр: допустимо число от 0 до 1.');
     if (p.legacyNizZero && r.mode !== 'volumetric' && has(r.niz) && stockNumber(r.niz) === 0) stockIssues.push('Старое значение НИЗ = 0 могло означать пустое поле. Подтвердите ноль повторным вводом или очистите поле для расчёта по КИН.');
     return { ngz, niz, tiz, cum0, nizR, kinR, knownNiz, stockIssues, vol: n(r.area) * n(r.h), gasGeo: ngz * gc / 1000, gasRec: niz * gc / 1000 };
+  }
 
   // ---------- Добыча по пласту ----------
   function calcLayer(p, years) {
@@ -531,8 +531,8 @@ const Engine = (() => {
       o.oilT[i] = o.liqT[i] * (1 - o.wcT[i] / 100);
       // ограничение по запасам: нельзя отобрать больше НИЗ
       let oil = o.oilT[i] + o.oilN[i];
-      if (R.knownNiz && p.capNiz !== false && oil > 0 && cumOil + oil > R.niz) {
       if (R.knownNiz && (p.capNiz !== false || R.niz === 0 || R.tiz === 0) && oil > 0 && cumOil + oil > R.niz) {
+        const f = Math.max(0, R.niz - cumOil) / oil; o.oilT[i] *= f; o.oilN[i] *= f; o.liqT[i] *= f; o.liqN[i] *= f; oil *= f;
       }
       o.oil[i] = oil; o.liq[i] = o.liqT[i] + o.liqN[i]; o.water[i] = Math.max(0, o.liq[i] - oil);
       o.qL[i] = div(o.liq[i], o.wdT[i] + o.wdN[i]);
@@ -1104,8 +1104,8 @@ function newLayer(p, fmId, regionId, name) {
   const reg = regionById(regionId), fm = fmById(fmId) || reg.formations[0];
   const N = p.nYears, L = { id: uid(), name: name || fm.name.split(' (')[0], fm: fm.id, region: reg.id,
     coef: { gsLen: 600, rhoOil: fm.rho, bo: fm.bo, rhoWater: reg.rhoW, bw: 1, kExpl: reg.kE, kPower: .953, kPrevNew: .93, kInj: .96, wcLimit: 98 },
-    reserves: { mode: 'simple', ngz: 0, niz: 0, tiz: '', kin: fm.kin, gasContent: fm.gor, area: 0, h: (fm.gb && fm.gb.h) || 0, poro: fm.poro, so: fm.so, theta: fm.theta || +(1 / fm.bo).toFixed(3), rho: fm.rhoR || fm.rho },
     reserves: { mode: 'simple', ngz: 0, niz: '', tiz: '', kin: fm.kin, gasContent: fm.gor, area: 0, h: (fm.gb && fm.gb.h) || 0, poro: fm.poro, so: fm.so, theta: fm.theta || +(1 / fm.bo).toFixed(3), rho: fm.rhoR || fm.rho },
+    history: { enabled: false, activeFund: 0, fund: 0, qOil: 0, wc: 0, lastOil: 0, cumLiq: 0, cumGas: 0, cumInj: 0, injFund: 0, injActive: 0 },
     costMult: reg.cost, ndpiCoef: 1, gasSale: 0,
     series: Object.fromEntries(SKEYS.map(k => [k, new Array(N).fill(0)])) };
   const s = L.series;
@@ -1136,8 +1136,8 @@ function newField(p, regionId, name) {
   return { id: uid(), name: name || 'Месторождение ' + (p.fields.length + 1), region: regionId, otherCapex: new Array(p.nYears).fill(0), pads: new Array(p.nYears).fill(0), seis: new Array(p.nYears).fill(0), seisRate: regionById(regionId).seis, layers: [] };
 }
 function blankProject(demo = false) {
-  const p = { v: 2, id: uid(), name: 'Новый участок', year0: new Date().getFullYear() + 1, nYears: 25, econ: { ...ECON_DEFAULTS, ...(demo ? {} : { ndpiMode: 'off', bblPerTon: '' }) }, profile: { ...defaultProfile(25), on: demo }, fields: [], charts: defaultCharts(), updatedAt: Date.now() };
   const p = { v: 2, stockInputV: 1, previewStockInputV: 1, id: uid(), name: 'Новый участок', year0: new Date().getFullYear() + 1, nYears: 25, econ: { ...ECON_DEFAULTS, ...(demo ? {} : { ndpiMode: 'off', bblPerTon: '' }) }, profile: { ...defaultProfile(25), on: demo }, fields: [], charts: defaultCharts(), updatedAt: Date.now() };
+  const f = newField(p, 'hmao', 'Месторождение 1'); p.fields.push(f);
   if (!demo) return p;
   const L = newLayer(p, 'hmao_2', 'hmao'); L.gasSale = 70; L.reserves.ngz = 10000; L.reserves.niz = 3000;
   [3, 5, 5, 3].forEach((v, i) => L.series.nExpl[i] = v); L.series.nExplor[0] = 1;
@@ -1190,11 +1190,11 @@ function normalize(p) {
         else if (r.mode === 'volumetric' && cum) r.tiz = E.reserves({ reserves: r }).niz - cum;
         L.coef.wcLimit = 99.9;
       }
-      L.reserves = Object.assign(base.reserves, L.reserves);
       // Старый Preview сохранял очищенный НИЗ как 0. Не угадываем, что имел в виду пользователь.
       if (!p.previewStockInputV && L.reserves?.mode !== 'volumetric' && L.reserves?.niz != null &&
           String(L.reserves.niz).trim() !== '' && Number(String(L.reserves.niz).trim().replace(/\s/g, '').replace(',', '.')) === 0)
         L.legacyNizZero = true;
+      L.reserves = Object.assign(base.reserves, L.reserves);
       ['projOil', 'projLiq', 'projWells'].forEach(k => { if (L.series?.[k]) L.series[k] = L.series[k].map(() => 0); });
       if (LEGACY_REG[L.region]) L.region = LEGACY_REG[L.region]; if (LEGACY_FM[L.fm] && !FM_IDX.has(L.fm)) L.fm = LEGACY_FM[L.fm];
       if (L.costMult === undefined) L.costMult = regionById(L.region).cost; if (L.ndpiCoef === undefined) L.ndpiCoef = 1;
@@ -1203,8 +1203,8 @@ function normalize(p) {
   });
   if (!p.combo2) { p.combo2 = 1; if (p.charts.length === 6 && p.charts[0].title === 'Добыча нефти по объектам') p.charts = defaultCharts(); }
   const newProf = !p.profile; if (newProf) p.profile = defaultProfile(p.nYears);
-  p.v = 2; resizeProj(p, p.nYears);
   p.v = 2; p.stockInputV = 1; p.previewStockInputV = 1; resizeProj(p, p.nYears);
+  if (newProf) p.fields.forEach(f => f.layers.forEach(L => { if (!L.profileManual) applyProfile(L, p); }));
   return p;
 }
 
@@ -1341,8 +1341,8 @@ function updLive() {
   $$('[data-out]').forEach(el => { const f = OUTS[el.dataset.out.split(':')[0]]; if (f) el.innerHTML = f(el.dataset.out.split(':')[1]); });
 }
 const OUTS = {
-  res: id => { const r = R.layers[id]; if (!r) return ''; const R0 = r.reserves; return `НГЗ <b>${fmt(R0.ngz, 0)}</b> · НИЗ <b>${fmt(R0.niz, 0)}</b> · ТИЗ <b>${fmt(R0.tiz, 0)}</b> тыс. т · КИН <b>${R0.ngz ? fmtS(R0.niz / R0.ngz, 3) : '–'}</b> · уже добыто <b>${fmt(R0.cum0, 0)}</b> тыс. т · газ извлек. <b>${fmt(R0.gasRec, 0)}</b> млн м³`; },
   res: id => { const r = R.layers[id]; if (!r) return ''; const R0 = r.reserves; return `НГЗ <b>${fmt(R0.ngz, 0)}</b> · НИЗ <b>${fmtS(R0.niz, 0)}</b> · ТИЗ <b>${fmtS(R0.tiz, 0)}</b> тыс. т · КИН <b>${R0.ngz ? fmtS(R0.niz / R0.ngz, 3) : '–'}</b> · уже добыто <b>${fmt(R0.cum0, 0)}</b> тыс. т · газ извлек. <b>${fmt(R0.gasRec, 0)}</b> млн м³${R0.stockIssues.map(issue => '<br><span class="neg">'+esc(issue)+'</span>').join('')}`; },
+  price: () => { const ec = econOf('all'); const p = ec.price[0], nd = ec.ndpiRate[0]; return R.all.oil[0] > 0 ? `Первый год · цена реализации <b>${fmtS(p)}</b> руб/т · НДПИ <b>${fmtS(nd)}</b> руб/т добытой нефти` : 'Средневзвешенная цена появится в прогнозе по годам с добычей.'; },
   seis: id => { const f = P.fields.find(x => x.id === id); if (!f) return ''; const a = sum(f.seis.map(num)); return a ? `${esc(f.name)}: <b>${fmtS(a)}</b> км² × <b>${fmtS(num(f.seisRate), 2)}</b> млн руб/км² = <b>${fmtS(a * num(f.seisRate))}</b> млн руб без НДС` : `${esc(f.name)}: укажите площадь съёмки в году её проведения — стоимость посчитается сама`; },
   wsum: id => { const r = R.layers[id]; if (!r) return ''; const x = allLayers().find(q => q.L.id === id), pd = x ? sum(x.f.pads.map(num)) : 0, fw = x ? sum(R.fields[x.f.id].newW) + sum(R.fields[x.f.id].nInjDrill) : 0; return `Новых скважин <b>${fmt(sum(r.newW), 0)}</b>${sum(r.nGS) ? ` (из них ГС <b>${fmt(sum(r.nGS), 0)}</b>)` : ''} · кустов на месторождении <b>${fmt(pd, 0)}</b>${pd ? ` (~${fmtS(fw / pd, 1)} скв. на куст)` : ''} · бурение <b>${fmt(sum(r.drill), 1)}</b> тыс. м · в ППД <b>${fmt(sum(r.toInj), 0)}</b> · нефть за период <b>${fmt(sum(r.oil), 0)}</b> тыс. т · пик <b>${fmt(Math.max(...r.oil), 1)}</b> тыс. т`; },
 };
@@ -1375,8 +1375,8 @@ function viewRes() {
     return `<div class="card"><div class="ch"><div><b>${esc(L.name)}</b><small>${esc(f.name)} · ${esc(fm ? fm.name : '')}</small></div></div>
     ${r0.mode === 'volumetric' ? `<div class="grid g4">${[['area', 'Площадь нефтеносности', 'тыс. м²'], ['h', 'Нефтенасыщ. толщина', 'м'], ['poro', 'Пористость', 'д.ед.'], ['so', 'Нефтенасыщенность', 'д.ед.'], ['theta', 'Пересчётный коэф.', 'д.ед.'], ['rho', 'Плотность нефти', 'г/см³'], ['kin', 'КИН', 'д.ед.'], ['tiz', 'ТИЗ на начало', 'тыс. т']].map(x => inp(p + '.reserves.' + x[0], x[1], r0[x[0]], { unit: x[2], ph: x[0] === 'tiz' ? '= НИЗ' : '' })).join('')}</div>
       <button type="button" class="link" data-act="resMode" data-id="${L.id}" data-v="simple">Ввести НГЗ/НИЗ/ТИЗ напрямую</button>` :
-      `<div class="grid g4">${inp(p + '.reserves.ngz', 'НГЗ — геологические', r0.ngz, { unit: 'тыс. т' })}${inp(p + '.reserves.niz', 'НИЗ — извлекаемые', r0.niz, { unit: 'тыс. т', ph: 'или НГЗ × КИН' })}${inp(p + '.reserves.tiz', 'ТИЗ — текущие извлекаемые', r0.tiz, { unit: 'тыс. т', ph: '= НИЗ, если новый', hint: 'Пусто — запасы ещё не отбирались. 0 — запасы полностью выработаны.' })}${inp(p + '.reserves.kin', 'КИН', r0.kin, { unit: 'д.ед.', hint: 'Нужен, если не задан НИЗ' })}</div>
       `<div class="grid g4">${inp(p + '.reserves.ngz', 'НГЗ — геологические', r0.ngz, { unit: 'тыс. т' })}${inp(p + '.reserves.niz', 'НИЗ — извлекаемые', r0.niz, { unit: 'тыс. т', ph: 'или НГЗ × КИН', hint: 'Пусто — расчёт по КИН. 0 — извлекаемых запасов нет.' })}${inp(p + '.reserves.tiz', 'ТИЗ — текущие извлекаемые', r0.tiz, { unit: 'тыс. т', ph: '= НИЗ, если новый', hint: 'Пусто — запасы ещё не отбирались. 0 — запасы полностью выработаны.' })}${inp(p + '.reserves.kin', 'КИН', r0.kin, { unit: 'д.ед.', hint: 'Нужен, если не задан НИЗ' })}</div>
+      <button type="button" class="link" data-act="resMode" data-id="${L.id}" data-v="volumetric">Посчитать запасы объёмным методом</button>`}
     <p class="out" data-out="res:${L.id}"></p>
     <div class="grid g4">${inp(p + '.gor', 'Газовый фактор', L.series.gor[0], { unit: 'м³/т', hint: fm ? `Типовой для пласта: ${fm.gor} м³/т <button type="button" class="link" data-act="gorReset" data-id="${L.id}">вернуть</button>` : '' })}${inp(p + '.gasUtil', 'Утилизация ПНГ', L.series.gasUtil[0], { unit: '%', hint: 'Продажа и расход на собственные нужды' })}${inp(p + '.reserves.gasContent', 'Газосодержание (для запасов газа)', r0.gasContent, { unit: 'м³/т' })}${inp(p + '.gasSale', 'Доля ПНГ на продажу', L.gasSale ?? 0, { unit: '% добытого', hint: 'При 0 выручка от ПНГ не начисляется.' })}</div>
     <label class="sw"><input type="checkbox" data-act="hist" data-id="${L.id}" ${H.enabled ? 'checked' : ''}> Пласт уже в разработке — есть история добычи</label>
@@ -1482,13 +1482,13 @@ function viewResult() {
   const over = allLayers().find(x => (s === 'all' || s === 'f:' + x.f.id || s === 'l:' + x.L.id) && R.layers[x.L.id].reserves.niz > 0 && R.layers[x.L.id].tiz[N - 1] <= 1e-8);
   if (over) warns.push(`${over.L.name}: отобраны все извлекаемые запасы — добыча ограничена НИЗ.`);
   if (ec.econLimitYear) warns.push(`С ${ec.econLimitYear} г. выручка и эксплуатационные затраты исключены по экономическому пределу. График добычи показывает технический профиль. Запланированные капвложения и ликвидация остаются в денежном потоке.`);
-  allLayers().forEach(x => { if ((s === 'all' || s === 'f:' + x.f.id || s === 'l:' + x.L.id) && !x.L.reserves.ngz && !x.L.reserves.niz && x.L.reserves.mode !== 'volumetric') warns.push(`${x.L.name}: запасы не заданы.`); });
   allLayers().forEach(x => { if ((s === 'all' || s === 'f:' + x.f.id || s === 'l:' + x.L.id) && !R.layers[x.L.id].reserves.knownNiz) warns.push(`${x.L.name}: запасы не заданы.`); });
+  if (!allLayers().length) warns.push('Добавьте пласт на шаге «Месторождения и пласты».');
   allLayers().filter(({f,L}) => s === 'all' || s === 'f:' + f.id || s === 'l:' + L.id).forEach(({f,L}) => {
     const tag = f.name + ' · ' + L.name, layer = R.layers[L.id], rs = layer.reserves;
-    if (L.reserves.tiz !== '' && L.reserves.tiz != null && (num(L.reserves.tiz) < 0 || num(L.reserves.tiz) > rs.niz)) warns.push(tag + ': проверьте остаток ТИЗ. Допустимо от 0 до НИЗ.');
     rs.stockIssues.forEach(issue => warns.push(tag + ': ' + issue));
     if (rs.knownNiz && rs.niz === 0 && sum(layer.newW) > 0) warns.push(tag + ': НИЗ равны нулю; добыча нефти равна нулю, плановые вложения учтены.');
+    if (L.reserves.tiz !== '' && L.reserves.tiz != null && (num(L.reserves.tiz) < 0 || num(L.reserves.tiz) > rs.niz)) warns.push(tag + ': проверьте остаток ТИЗ. Допустимо от 0 до НИЗ.');
     if (rs.ngz && rs.niz > rs.ngz) warns.push(tag + ': извлекаемые запасы больше геологических.');
     if (L.history.enabled && !num(L.history.activeFund) && num(L.history.lastOil)) warns.push(tag + ': укажите действующий фонд для прогноза переходящих скважин.');
     if (L.history.enabled && num(L.history.wc) >= 100 && !num(L.history.qLiq)) warns.push(tag + ': при 100% воды нужен фактический дебит жидкости.');
@@ -2105,13 +2105,13 @@ function setPath(path, raw) {
   if (['costMult', 'ndpiCoef', 'gasSale'].includes(k)) { L[k] = v; return; }
   if (k.startsWith('all.')) { L.series[k.slice(4)].fill(v); return; }
   const [a, b] = k.split('.');
-  if (a === 'reserves' && b === 'tiz') { L.reserves.tiz = String(raw).trim() === '' ? '' : v; return; }
   if (a === 'reserves' && ['niz', 'tiz', 'kinR'].includes(b)) {
     const txt = String(raw).trim(), parsed = Number(txt.replace(/\s/g, '').replace(',', '.'));
     L.reserves[b] = txt === '' ? '' : Number.isFinite(parsed) ? parsed : txt;
     if (b === 'niz') delete L.legacyNizZero;
     return;
   }
+  if (L[a] && b) L[a][b] = v;
   if (a === 'history' && (b === 'activeFund' || b === 'lastOil') && L.history.qAuto && n0(L.history.activeFund) > 0 && L.coef.kExpl !== 0) { // дебит из годовой добычи
     L.history.qOil = +(n0(L.history.lastOil) * 1000 / (n0(L.history.activeFund) * E.daysInYear(P.year0 - 1) * (L.coef.kExpl ?? .95))).toFixed(2); return 'hq'; }
   if (a === 'history' && b === 'qOil') L.history.qAuto = false;
@@ -2281,8 +2281,8 @@ function exportXlsx() {
         ['', 'НГЗ, тыс. т', +r0.ngz.toFixed(1)], ['', 'НИЗ, тыс. т', +r0.niz.toFixed(1)], ['', 'ТИЗ на начало, тыс. т', +r0.tiz.toFixed(1)],
         ['', 'Плотность нефти, г/см³', L.coef.rhoOil], ['', 'Объёмный коэф. Bo', L.coef.bo], ['', 'Плотность воды, г/см³', L.coef.rhoWater], ['', 'Коэф. эксплуатации', L.coef.kExpl]);
       if (L.history.enabled) a.push(['', 'Действующий фонд на начало, шт', L.history.activeFund], ['', 'Дебит нефти, т/сут', L.history.qOil], ['', 'Обводнённость, %', L.history.wc]);
-      a.push(['', 'Доля ПНГ на продажу, %', L.gasSale ?? 0], ['', 'Bw', L.coef.bw ?? 1]);
       r0.stockIssues.forEach(issue => a.push(['', 'Проверка запасов', issue]));
+      a.push(['', 'Доля ПНГ на продажу, %', L.gasSale ?? 0], ['', 'Bw', L.coef.bw ?? 1]);
       a.push([], ['', 'ПРОГРАММА ПО ГОДАМ', '', ...Y]);
       FULL.filter(x => x.length > 1).forEach(x => a.push(['', x[1], x[2], ...L.series[x[0]]]));
       add(a, f.name.replace(/месторождение\s*/i, 'М.') + ' · ' + L.name);
